@@ -10,7 +10,7 @@ This section contains unreleased changes which will be part of an upcoming relea
 
 ---
 
-## 0.52.0
+## 0.53.0
 ### Added
 - Optional `background` of activity and remote-entity user interface pages (`UiPageBackground`: `image`, `scale`,
   `align`, `dim`) in the activity and remote page messages. Updating a page without `background` keeps it, `null` or

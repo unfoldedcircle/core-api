@@ -18885,6 +18885,30 @@ components:
         - page_id
         - grid
         - items
+    ActivityUserInterfacePageUpdate:
+      type: object
+      properties:
+        name:
+          description: Optional page name
+          type: string
+        grid:
+          $ref: '#/components/schemas/GridSize'
+        items:
+          description: |
+            Updated user interface items. An empty array will REMOVE all items, if the property is omitted the existing
+            configuration is not changed.
+          type: array
+          items:
+            $ref: '#/components/schemas/UserInterfaceItem'
+        background:
+          description: |
+            Page background. If the property is omitted, the existing background is not changed. An object replaces the
+            whole background: properties that are not set get their default value. `null`, or a background with an empty
+            `image`, removes the background of the page; it then shows the default background of its user interface, if
+            one is set. A page that is created without this property has no background of its own.
+          oneOf:
+            - $ref: '#/components/schemas/UiPageBackground'
+            - type: 'null'
     UiPageBackground:
       description: |
         Background image of an activity or remote-entity user interface page. The image covers the whole screen of the
@@ -18956,30 +18980,6 @@ components:
         - center
         - bottom
       default: center
-    ActivityUserInterfacePageUpdate:
-      type: object
-      properties:
-        name:
-          description: Optional page name
-          type: string
-        grid:
-          $ref: '#/components/schemas/GridSize'
-        items:
-          description: |
-            Updated user interface items. An empty array will REMOVE all items, if the property is omitted the existing
-            configuration is not changed.
-          type: array
-          items:
-            $ref: '#/components/schemas/UserInterfaceItem'
-        background:
-          description: |
-            Page background. If the property is omitted, the existing background is not changed. An object replaces the
-            whole background: properties that are not set get their default value. `null`, or a background with an empty
-            `image`, removes the background of the page; it then shows the default background of its user interface, if
-            one is set. A page that is created without this property has no background of its own.
-          oneOf:
-            - $ref: '#/components/schemas/UiPageBackground'
-            - type: 'null'
     ButtonId:
       type: string
       format: ^[A-Z0-9_]+$
