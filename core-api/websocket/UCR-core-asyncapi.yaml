@@ -6,7 +6,7 @@ asyncapi: 2.6.0
 id: urn:com:unfoldedcircle:core
 info:
   title: Remote Two/3 WebSocket Core-API
-  version: 0.53.0
+  version: 0.53.1
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -2768,6 +2768,13 @@ components:
 
         If `update_id` is set then an update is currently in progress and can be monitored either with listening to
         the `dock_update_change` event messages or polling the status with `get_dock_update_progress`.
+        While an update is in progress, the check answers with that update (`update_available: false`) and neither
+        contacts the dock nor the software update cloud service. It does not change the running update.
+
+        Error response codes:
+        - `404`: Dock identifier not found.
+        - `503`: The dock is not connected, its information is not yet available, or the update service is
+          unavailable. Please try again later.
 
         Mirrors the REST operations `GET` and `PUT /docks/devices/{dockId}/update`.
       tags:
@@ -2797,8 +2804,9 @@ components:
         Error response codes:
         - `400`: Bad request if no update is available for the given dock.
         - `404`: Dock identifier not found.
-        - `409`: Conflict, an update is already running. Use `check_dock_update` to retrieve the current update
-          identifier.
+        - `409`: Conflict, an update of this dock is already running: use `check_dock_update` to retrieve its update
+          identifier. Or a system update is in progress: try again once it has ended (there is no dock update
+          identifier in this case).
         - `503`: The dock is not connected, not enough battery to start the update, or the update service is
           unavailable. Please try again later.
 
@@ -2820,11 +2828,20 @@ components:
       payload:
         $ref: '#/components/schemas/DockUpdateProgressMsg'
     stop_dock_update:
-      summary: 🚧 Abort the dock firmware update.
+      summary: 🧪 Abort the dock firmware update.
       description: |
-        Stop the firmware update process at the next possible operation and remove the update process information.
+        Stop the running firmware update and remove the update process information.
 
-        Emits the `dock_update_change` event with `event_type: STOP`.
+        The firmware upload is aborted. The dock keeps its installed firmware and is reconnected.
+        Emits one `dock_update_change` event with `event_type: STOP`, `state: ERROR` and `error: ABORT`. No further
+        event is sent for the update and its update identifier is no longer known.
+
+        If the dock has no running update, nothing is stopped: the request succeeds and no event is sent.
+
+        Error response codes:
+        - `404`: Dock identifier not found.
+        - `409`: Conflict, the update can no longer be stopped: it is still being prepared, or the upload has
+          finished and the dock is restarting with the new firmware. The update ends with `state: OK` or `ERROR`.
 
         Mirrors the REST operation `DELETE /docks/devices/{dockId}/update`.
       tags:
@@ -4103,6 +4120,7 @@ components:
       description: |
         Creates a user-defined web view, either with `options` including the `url`, or as a clone of an existing user-defined web view
         with `clone_from`. Web views from integrations cannot be cloned. A maximum of 1000 user-defined web views can be created. Web views from integrations cannot be created.
+        Creating another web view above the maximum fails with error code 400 and `LIMIT_REACHED` in `msg_data.code`.
         The new entity identifier is `uc_web.main.<uuid>`.
 
         Secret option values are omitted in the response, which contains the `has_*` flags instead.
@@ -5481,6 +5499,9 @@ components:
         - `profile_id` is optional and auto-generated if not specified. Otherwise it needs to be a unique profile identifier.
         - `name` is mandatory and must be unique.
         - if the first profile is added, it is automatically set as the active profile.
+
+        At most 30 profiles can be created. Creating another one fails with error code 400 and `LIMIT_REACHED` in
+        `msg_data.code`.
       tags:
         - name: profile
       payload:
@@ -5652,6 +5673,9 @@ components:
           page.
 
         The response carries the created page with its position in the page list. `items` is omitted if the page was created without items.
+
+        A profile can hold at most 30 pages. Creating another one fails with error code 400 and `LIMIT_REACHED` in
+        `msg_data.code`.
       payload:
         $ref: '#/components/schemas/AddPageMsg'
       x-response:
@@ -5782,6 +5806,9 @@ components:
 
         An unknown entity identifier in `entities` fails with error code 400. The message gives the number of unknown
         identifiers and names up to 10 of them. No group is created.
+
+        A profile can hold at most 30 groups. Creating another one fails with error code 400 and `LIMIT_REACHED` in
+        `msg_data.code`.
       tags:
         - name: profile
       payload:
@@ -6812,6 +6839,10 @@ components:
       summary: 🧪 Docking station discovery event.
       description: |
         Emitted if dock discovery is started, stopped or a new dock was discovered on the network or via Bluetooth.
+
+        A discovery ends with exactly one `event_type: STOP`: when the discovery timeout expires, or with
+        `stop_dock_discovery`, whichever comes first. Starting a discovery while one is running sends `START` again and
+        restarts the timeout. The discovery status `active` is `true` from the first `START` until the `STOP` event.
       tags:
         - name: event
       payload:
@@ -6820,6 +6851,13 @@ components:
       summary: 🧪 Docking station setup state change event.
       description: |
         Emitted for all dock setup flow state changes.
+
+        - A failed setup, including a setup that exceeds the setup time limit, ends with `event_type: SETUP`,
+          `state: ERROR` and the cause in `error`, for example `TIMEOUT`. The setup process is kept and can be started
+          again.
+        - `event_type: STOP` follows the final `SETUP` event once the setup is complete and the dock configuration has
+          been saved (`state: OK`, or `ERROR` with `PERSISTENCE_ERROR` if saving failed), or is sent with `state: ERROR`,
+          `error: ABORT` when the setup process is stopped.
       tags:
         - name: event
       payload:
@@ -6828,6 +6866,12 @@ components:
       summary: 🧪 Docking station firmware update change event.
       description: |
         Emitted for firmware update and progress state changes.
+
+        - `START`: the update has started, with its `update_id` and `state: NEW`.
+        - `UPDATE`: progress and state changes. An update ends with an `UPDATE` event in the terminal state `OK` or
+          `ERROR`.
+        - `STOP`: only sent when the update is stopped with `stop_dock_update`, with `state: ERROR` and
+          `error: ABORT`. No further event follows.
       tags:
         - name: event
       payload:
@@ -7346,30 +7390,7 @@ components:
               type: string
               const: power_mode
             msg_data:
-              type: object
-              properties:
-                mode:
-                  $ref: '#/components/schemas/PowerMode'
-                battery:
-                  $ref: '#/components/schemas/BatteryStatusResponse'
-                power_supply:
-                  description: A power supply is online, device doesn't enter standby while connected.
-                  type: boolean
-                standby_timeout_sec:
-                  description: |
-                    Time in seconds until the system goes into standby.
-                    This is the max value of the regular standby and the longest active standby inhibitor.
-                  type: integer
-                  minimum: 0
-                standby_inhibitors:
-                  description: |
-                    There are active standby inhibitors preventing system standby.
-                    - A blocking inhibitor will return a constant `standby_timeout_sec` value of `86400` (1 day).
-                  type: boolean
-              required:
-                - mode
-                - power_supply
-                - standby_inhibitors
+              $ref: '#/components/schemas/PowerModeResponse'
           required:
             - msg
             - msg_data
@@ -19111,7 +19132,15 @@ components:
                   allOf:
                     - $ref: '#/components/schemas/SequenceErrorPolicy'
                 touch_slider:
-                  $ref: '#/components/schemas/TouchSliderUiCfg'
+                  description: |
+                    Remote 3 touch slider configuration. A missing `touch_slider` means `enabled: true` without a
+                    `target`: the default slider feature is active on the activity screen.
+
+                    - Remote 3: the activity requests report the missing option as `{"enabled": true}`. The entity
+                      requests return the activity as stored and can omit it, with the same meaning.
+                    - Remote Two has no touch slider: the option is returned as stored and is not used.
+                  allOf:
+                    - $ref: '#/components/schemas/TouchSliderUiCfg'
                 voice_assistant:
                   $ref: '#/components/schemas/VoiceAssistantUiCfg'
                 included_entities:
@@ -20022,6 +20051,48 @@ components:
         - IDLE
         - LOW_POWER
         - SUSPEND
+    PowerModeResponse:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/PowerMode'
+        battery:
+          $ref: '#/components/schemas/BatteryStatusResponse'
+        power_supply:
+          description: A power supply is online, device doesn't enter standby while connected.
+          type: boolean
+        standby_timeout_sec:
+          description: |
+            Time in seconds until the system goes into standby.
+            This is the max value of the regular standby and the longest active standby inhibitor.
+          type: integer
+          minimum: 0
+        standby_inhibitors:
+          description: |
+            There are active standby inhibitors preventing system standby.
+            - A blocking inhibitor will return a constant `standby_timeout_sec` value of `86400` (1 day).
+          type: boolean
+        operation_budget_sec:
+          description: |
+            How long an operation that must hold the device awake — an integration setup, for example — may run if
+            it started now. Only set while the device runs on battery: while charging no limit applies and the
+            field is absent. A running operation reports its own remaining time; this value is what a new one would
+            get.
+          type: integer
+          minimum: 0
+        operation_budget_reason:
+          description: |
+            Why `operation_budget_sec` applies. Absent while charging.
+            - `BATTERY`: the device runs on battery and an operation gets the full budget.
+            - `LOW_BATTERY`: the battery level shortened the budget.
+          type: string
+          enum:
+            - BATTERY
+            - LOW_BATTERY
+      required:
+        - mode
+        - power_supply
+        - standby_inhibitors
     PowerStatus:
       type: string
       enum:
