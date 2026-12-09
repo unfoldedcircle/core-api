@@ -70,6 +70,9 @@ _Changes in the next release_
   the new `PATCH /activities/{entityId}/ui` and `PATCH /remotes/{entityId}/ui` operations and the WS messages
   `update_activity_ui` and `update_remote_ui`. A page with its own background shows its own. Also in the remote
   entity of the Integration-API.
+- Media player widget: `media_player.show_controls` hides the row of control buttons: shuffle, repeat, media browsing
+  and source selection. Supported in Remote firmware 2.15.0 and newer
+  ([feature-and-bug-tracker#776](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/776)).
 
 ### Changed
 - Core APIs: resetting all settings (`DELETE /cfg`, `reset_configuration`) requires the `admin` scope.

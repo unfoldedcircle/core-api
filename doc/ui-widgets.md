@@ -17,7 +17,7 @@ web-configurator, or provided as default user interface by a [remote entity](ent
 | icon         | optional entity command                  | Icon button, either a UC icon or a custom icon.                                                           |
 | text         | optional entity command                  | Text button.                                                                                              |
 | numpad       | -                                        | Number pad for digit commands.                                                                            |
-| media_player | media-player entity                      | Media information and controls of a media-player entity.                                                  |
+| media_player | media-player entity                      | Media information and controls of a media-player entity. See [media player widget](#media-player).        |
 | sensor       | sensor entity                            | Value and unit of a [sensor entity](entities/entity_sensor.md).                                           |
 | select       | select entity                            | Option selection of a [select entity](entities/entity_select.md).                                         |
 | slider       | [entity feature](#entity-feature-target) | Slider to read and set a numeric entity feature. See [slider widget](#slider).                            |
@@ -96,6 +96,49 @@ the value range, step and formatting of each feature. The following features can
   track, and the position moves by itself during playback. Seeking in a user interface page belongs in the
   media-player widget.
 - 🚧 Planned feature.
+
+## Media player
+
+> [!NOTE]
+> The `media_player` settings object is supported in Remote firmware 2.15.0 and newer. Older firmware ignores it and
+> always shows the controls.
+
+The media player widget shows the artwork, the media information and the controls of a
+[media-player entity](entities/entity_media_player.md). The entity is set in the `media_player_id` property of the
+user interface item and must be an included entity of the activity.
+
+### Configuration
+
+The optional settings are set in the `media_player` property of the user interface item:
+
+```json
+{
+  "type": "media_player",
+  "media_player_id": "appletv.main",
+  "media_player": {
+    "show_controls": false
+  },
+  "location": { "x": 0, "y": 0 },
+  "size": { "width": 4, "height": 4 }
+}
+```
+
+| Property      | Type    | Default | Description                                                                                         |
+|---------------|---------|---------|-----------------------------------------------------------------------------------------------------|
+| show_controls | boolean | true    | Show the row of control buttons: shuffle, repeat, media browsing and source selection. See [controls](#controls). |
+
+Without the `media_player` property, all settings have their default.
+
+### Controls
+
+- If the widget is large enough, a row of control buttons is shown below the media information: shuffle, repeat,
+  media browsing and source selection.
+- A button is only shown if the media-player entity supports its feature: `shuffle`, `repeat`, `browse_media` or
+  `search_media`, and `select_source` with a non-empty `source_list` attribute.
+- With `show_controls: false`, the row is hidden, e.g. for a video player where shuffle and repeat aren't used.
+- The space of a hidden row, or of a row without a supported button, is used for the artwork.
+- The activity bar on the pages, which shows the media information of the first media player widget of a running
+  activity, follows the `show_controls` setting of that widget.
 
 ## Slider
 
