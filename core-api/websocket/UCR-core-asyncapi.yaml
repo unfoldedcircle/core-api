@@ -21398,6 +21398,23 @@ components:
         - slider
         - number
         - webview
+    UserInterfaceItemMediaPlayer:
+      description: |
+        Media player item settings. Only used for item type `media_player`, whose media-player entity is set in the
+        item's `media_player_id`. Without this object, all settings have their default.
+
+        See [user interface widgets](https://github.com/unfoldedcircle/core-api/blob/main/doc/ui-widgets.md#media-player)
+        for more information.
+      type: object
+      properties:
+        show_controls:
+          description: |
+            Show the row of control buttons: shuffle, repeat, media browsing and source selection. A button is only shown
+            if the media-player entity supports its feature.
+          type: boolean
+          default: true
+      examples:
+        - show_controls: false
     UserInterfaceItemSelect:
       description: |
         Select item configuration.
@@ -21695,6 +21712,8 @@ components:
           maxLength: 50
         media_player_id:
           $ref: '#/components/schemas/EntityId'
+        media_player:
+          $ref: '#/components/schemas/UserInterfaceItemMediaPlayer'
         select:
           $ref: '#/components/schemas/UserInterfaceItemSelect'
         sensor:
