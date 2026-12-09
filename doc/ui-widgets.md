@@ -99,6 +99,10 @@ the value range, step and formatting of each feature. The following features can
 
 ## Media player
 
+> [!NOTE]
+> The `media_player` settings object is supported in Remote firmware 2.15.0 and newer. Older firmware ignores it and
+> always shows the controls.
+
 The media player widget shows the artwork, the media information and the controls of a
 [media-player entity](entities/entity_media_player.md). The entity is set in the `media_player_id` property of the
 user interface item and must be an included entity of the activity.
