@@ -6,7 +6,7 @@ openapi: 3.1.1
 info:
   title: Remote Two/3 REST Core-API
   summary: REST Core-API for Remote Two/3
-  version: 0.60.0
+  version: 0.60.1
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -7032,7 +7032,8 @@ paths:
         by integration drivers. User-defined web views belong to the internal integration `uc_web.main`, their entity
         identifier is `uc_web.main.<uuid>`.
 
-        A maximum of 1000 user-defined web views can be created.
+        A maximum of 1000 user-defined web views can be created. Creating another one fails with `400` and error code
+        `LIMIT_REACHED`.
 
         To create a new web view at least a name and the `url` option must be provided. The `icon` and `description`
         properties are optional and can be set later with the `PATCH` update operation.
@@ -7261,6 +7262,8 @@ paths:
         - `profile_id` is optional and auto-generated if not specified. Otherwise it needs to be a unique profile identifier.
         - `name` is mandatory and must be unique.
         - if the first profile is added, it is automatically set as the active profile.
+
+        At most 30 profiles can be created. Creating another one fails with `400` and error code `LIMIT_REACHED`.
       operationId: createProfile
       requestBody:
         description: Profile data
@@ -7460,6 +7463,8 @@ paths:
       tags:
         - profiles
       summary: Create a new page in the profile.
+      description: |
+        A profile can hold at most 30 pages. Creating another one fails with `400` and error code `LIMIT_REACHED`.
       operationId: createPage
       parameters:
         - $ref: '#/components/parameters/profile_id'
@@ -7646,6 +7651,8 @@ paths:
       tags:
         - profiles
       summary: Create a new group in the profile.
+      description: |
+        A profile can hold at most 30 groups. Creating another one fails with `400` and error code `LIMIT_REACHED`.
       operationId: createGroup
       parameters:
         - $ref: '#/components/parameters/profile_id'
@@ -10246,6 +10253,8 @@ paths:
         If `update_id` is set then an update is currently in progress and can be monitored either with listening to the
         WebSocket `dock_update_change` event messages or polling the status with the
         `GET /docks/devices/{dockId}/update/{id}` operation.
+        While an update is in progress, the check answers with that update (`update_available: false`) and neither
+        contacts the dock nor the software update cloud service. It does not change the running update.
       operationId: checkDockFirmwareUpdate
       parameters:
         - $ref: '#/components/parameters/dock_id'
@@ -10275,6 +10284,8 @@ paths:
         If `update_id` is set then an update is currently in progress and can be monitored either with listening to the
         WebSocket `dock_update_change` event messages or polling the status with the
         `GET /docks/devices/{dockId}/update/{id}` operation.
+        While an update is in progress, the check answers with that update (`update_available: false`) and neither
+        contacts the dock nor the software update cloud service. It does not change the running update.
 
         New updates will automatically downloaded. The download state can be retrieved with the GET operation and is
         shown in the `firmware_update.download` enum field.
@@ -10308,7 +10319,9 @@ paths:
         Error response codes:
         - `400`: Bad request if no update is available for the given dock.
         - `404`: Dock identifier not found.
-        - `409`: Conflict, an update is already running. Use the `GET` operation to retrieve the current update identifier.
+        - `409`: Conflict, an update of this dock is already running: use the `GET` operation to retrieve its update
+                 identifier. Or a system update is in progress: try again once it has ended (there is no dock update
+                 identifier in this case).
         - `503`: The dock is not connected, not enough battery to start the update, or the update service is unavailable.  
                  Please try again later.
       operationId: updateDockFirmware
@@ -10336,11 +10349,20 @@ paths:
     delete:
       tags:
         - dock
-      summary: 🚧 Abort the dock firmware update.
+      summary: Abort the dock firmware update.
       description: |
-        Stop the firmware update process at the next possible operation and remove the update process information.
+        Stop the running firmware update and remove the update process information.
 
-        Emits the WebSocket event `dock_update_change` with `event_type: STOP`
+        The firmware upload is aborted. The dock keeps its installed firmware and is reconnected.
+        Emits one WebSocket event `dock_update_change` with `event_type: STOP`, `state: ERROR` and `error: ABORT`. No
+        further event is sent for the update and its update identifier is no longer known.
+
+        If the dock has no running update, nothing is stopped: the request succeeds and no event is sent.
+
+        Error response codes:
+        - `404`: Dock identifier not found.
+        - `409`: Conflict, the update can no longer be stopped: it is still being prepared, or the upload has finished
+                 and the dock is restarting with the new firmware. The update ends with `state: OK` or `ERROR`.
       operationId: stopDockFirmwareUpdate
       parameters:
         - $ref: '#/components/parameters/dock_id'
@@ -10353,6 +10375,8 @@ paths:
           $ref: '#/components/responses/Err403Forbidden'
         '404':
           $ref: '#/components/responses/Err404NotFound'
+        '409':
+          $ref: '#/components/responses/Err409Conflict'
   /docks/devices/{dockId}/update/{id}:
     get:
       tags:
@@ -15923,7 +15947,15 @@ components:
                   allOf:
                     - $ref: '#/components/schemas/SequenceErrorPolicy'
                 touch_slider:
-                  $ref: '#/components/schemas/TouchSliderUiCfg'
+                  description: |
+                    Remote 3 touch slider configuration. A missing `touch_slider` means `enabled: true` without a
+                    `target`: the default slider feature is active on the activity screen.
+
+                    - Remote 3: the activity requests report the missing option as `{"enabled": true}`. The entity
+                      requests return the activity as stored and can omit it, with the same meaning.
+                    - Remote Two has no touch slider: the option is returned as stored and is not used.
+                  allOf:
+                    - $ref: '#/components/schemas/TouchSliderUiCfg'
                 voice_assistant:
                   $ref: '#/components/schemas/VoiceAssistantUiCfg'
                 included_entities:
@@ -21023,11 +21055,36 @@ components:
         - IDLE
         - LOW_POWER
         - SUSPEND
+    PowerStatus:
+      type: string
+      enum:
+        - CHARGING
+        - DISCHARGING
+        - NOT_CHARGING
+        - FULL
+    BatteryStatusResponse:
+      type: object
+      properties:
+        capacity:
+          description: Current battery charge in %
+          type: integer
+          minimum: 0
+          maximum: 100
+        status:
+          $ref: '#/components/schemas/PowerStatus'
+        power_supply:
+          description: A power supply is online, device doesn't run on battery.
+          type: boolean
+      required:
+        - capacity
+        - status
     PowerModeResponse:
       type: object
       properties:
         mode:
           $ref: '#/components/schemas/PowerMode'
+        battery:
+          $ref: '#/components/schemas/BatteryStatusResponse'
         power_supply:
           description: A power supply is online, device doesn't enter standby while connected.
           type: boolean
@@ -21063,29 +21120,6 @@ components:
         - mode
         - power_supply
         - standby_inhibitors
-    PowerStatus:
-      type: string
-      enum:
-        - CHARGING
-        - DISCHARGING
-        - NOT_CHARGING
-        - FULL
-    BatteryStatusResponse:
-      type: object
-      properties:
-        capacity:
-          description: Current battery charge in %
-          type: integer
-          minimum: 0
-          maximum: 100
-        status:
-          $ref: '#/components/schemas/PowerStatus'
-        power_supply:
-          description: A power supply is online, device doesn't run on battery.
-          type: boolean
-      required:
-        - capacity
-        - status
     BatteryCharger:
       type: object
       properties:
