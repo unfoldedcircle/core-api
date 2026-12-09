@@ -6,7 +6,7 @@ openapi: 3.1.1
 info:
   title: Remote Two/3 REST Core-API
   summary: REST Core-API for Remote Two/3
-  version: 0.60.1
+  version: 0.61.0
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -11698,6 +11698,47 @@ paths:
           $ref: '#/components/responses/Err401Unauthorized'
         '403':
           $ref: '#/components/responses/Err403Forbidden'
+  /system/install/ui/runtimes:
+    get:
+      tags:
+        - system
+      summary: Get the UI runtimes for custom UIs.
+      description: |
+        Returns the UI runtimes a custom UI with a declared runtime (`release.json`: `requirements.runtime`) can run on.
+
+        The running firmware provides at most one runtime. Without one, the list is empty and every custom UI with a
+        declared runtime is refused with `409` and error code `RUNTIME_NOT_SUPPORTED`.
+      operationId: getUiRuntimes
+      responses:
+        '200':
+          description: Successful operation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UiRuntimes'
+              examples:
+                default:
+                  value:
+                    runtimes:
+                      - name: flutter
+                        version: 3.47.7
+                        compat_id: 0451907c2eaa8467e848c0067bfe8ed4
+                        features:
+                          - product
+                          - no-asan
+                          - no-msan
+                          - no-tsan
+                          - no-shared_data
+                          - arm64
+                          - linux
+                          - no-compressed-pointers
+                        origin: firmware
+                        in_use: true
+                        supported: true
+        '401':
+          $ref: '#/components/responses/Err401Unauthorized'
+        '403':
+          $ref: '#/components/responses/Err403Forbidden'
   /system/install/{customComponent}:
     get:
       tags:
@@ -11708,6 +11749,9 @@ paths:
 
         - Error response `400` might be returned, if the metadata of an installed custom component is no longer valid with
           the current firmware.
+        - A custom UI with a declared runtime that the core deactivated after a firmware update is returned with
+          `active: false` and `inactive_reason`, e.g. `RUNTIME_NOT_SUPPORTED` when no runtime of the new firmware can run
+          it. The default UI runs instead. Enabling or installing the custom UI again clears the reason.
       operationId: getCustomComponentStatus
       parameters:
         - $ref: '#/components/parameters/custom_component'
@@ -11734,11 +11778,16 @@ paths:
         This does not delete the custom installation and only switches between the default component and the installed
         custom component.
 
+        Enabling a custom UI with a declared runtime checks it against the runtimes of the firmware again, like an
+        install, and selects the matching runtime. Disabling it removes the runtime selection.
+
         Error response codes:
         - `400`: metadata of custom component is no longer valid with the current firmware. 
+          Error code `INVALID_ARCHIVE` or `RUNTIME_DECLARATION_MISMATCH`: see the install request.
         - `403`: user doesn't have administrator rights.
         - `404`: the custom component is not installed and cannot be enabled or disabled.
         - `409`: installed custom component is no longer compatible with the current firmware.
+          Error code `FIRMWARE_NOT_COMPATIBLE` or `RUNTIME_NOT_SUPPORTED`: see the install request.
 
         ⚠️ Attention:
         - Switching the web-configurator might disconnect the current request. Use a GET request to check for the current state.
@@ -11776,7 +11825,7 @@ paths:
       summary: Remove an installed custom component.
       description: |
         Deactivates the custom components and starts the default one. The custom component is removed afterwards from the
-        device.
+        device. For a custom UI with a declared runtime, the runtime selection is removed.
 
         ⚠️ Attention:
         - Deleting the web-configurator might disconnect the current request. Use a GET request to check for the current state.
@@ -11818,19 +11867,46 @@ paths:
           See `CustomRelease` schema for the release.json format.
         - No symlinks. They are automatically removed during the installation.
         - UI:
-          - The UI binary must be named `remote-ui` in the `./bin` subdirectory.
+          - A native UI: the UI binary must be named `remote-ui` in the `./bin` subdirectory.
+          - A UI with a declared runtime (`release.json`: `requirements.runtime`, see `UiRuntime`) has no binary of its own:
+            the firmware's runtime runs its app bundle. Runtime `flutter`:
+            - `./bin/release/lib/libapp.so`: the AOT snapshot of the app, built for AArch64.
+            - `./bin/release/data/flutter_assets/`: the app's assets.
+            - No `./bin/remote-ui`.
           - All application files must be in one of the following subdirectories, other locations are not accessible at runtime:
-            - `./bin`: application binary, usually only `remote-ui`.
+            - `./bin`: application binary, usually only `remote-ui`, or the app bundle of a UI with a declared runtime.
             - `./config`: configuration data. Path is accessible with `UC_CONFIG_HOME` environment variable.
             - `./data`: application data. Path is accessible with `UC_DATA_HOME` environment variable.
+          - The archive is extracted and checked before it replaces an installed custom UI: a refused archive leaves the
+            installed custom UI untouched. `./config` and `./data` of an installed custom UI are kept when the archive has
+            none.
         - web-configurator:
           - An `index.html` file must be in the root of the archive.
 
+        A custom UI with a declared runtime is checked against the runtimes of the firmware (`GET /system/install/ui/runtimes`),
+        in this order:
+        1. the runtime `name` is available, else `409` `RUNTIME_NOT_SUPPORTED`;
+        2. the major and minor `version` equal the available runtime's, else `409` `RUNTIME_NOT_SUPPORTED`;
+        3. `libapp.so` has a readable snapshot header, else `400` `INVALID_ARCHIVE`;
+        4. a declared `compat_id` and `features` equal the ones of `libapp.so`, else `400` `RUNTIME_DECLARATION_MISMATCH`;
+        5. the `compat_id` and `features` of `libapp.so` equal the available runtime's, else `409` `RUNTIME_NOT_SUPPORTED`;
+        6. the runtime is not revoked, else `409` `RUNTIME_NOT_SUPPORTED`.
+
         Error response codes:
-        - `400`: invalid archive, missing data in archive or included metadata cannot be read.
+        - `400`: invalid archive, missing data in archive or included metadata cannot be read. Error codes:
+          - `INVALID_ARCHIVE`: a UI with a declared runtime misses `libapp.so` or `flutter_assets`, `libapp.so` has no
+            readable snapshot header (not an AArch64 ELF shared object, no Dart snapshot), or the archive also has
+            `./bin/remote-ui`.
+          - `RUNTIME_DECLARATION_MISMATCH`: the declared `compat_id` or `features` differ from the ones of `libapp.so`.
+          - `BAD_REQUEST`, `VALIDATION_ERROR`: other invalid archives and metadata.
         - `403`: user did not agree to void warranty, or user does not have administrator rights.
-        - `409`: custom component is not compatible with the current firmware.
+        - `409`: custom component is not compatible with the current firmware. Error codes:
+          - `FIRMWARE_NOT_COMPATIBLE`: the firmware version doesn't meet `requirements.firmware_version`.
+          - `RUNTIME_NOT_SUPPORTED`: no runtime of the firmware can run the custom UI.
         - `507`: insufficient storage to upload and process installation archive.
+
+        The `message` of an error response says what was found and what was expected, e.g. `built with Flutter 3.50, this
+        firmware has 3.47`. It is intended for error analysis and should not directly shown to the end user.
 
         ⚠️ Attention:
         - Installing a custom web-configurator might disconnect the current request. Use a GET request to check for the current state.
@@ -20931,6 +21007,60 @@ components:
       enum:
         - ui
         - web_configurator
+    UiRuntime:
+      description: |
+        A UI runtime: the runtime a custom UI runs on, declared in its `release.json`, and a runtime the firmware provides.
+
+        A custom UI with a declared runtime has no binary of its own: the firmware's runtime runs its app bundle. A custom
+        UI without a declared runtime is a native custom UI with the binary `bin/remote-ui`.
+
+        In `release.json` only `name` and `version` are required. The core reads `compat_id` and `features` from the
+        app's files; a declared `compat_id` or `features` must equal them.
+      type: object
+      properties:
+        name:
+          description: Runtime kind.
+          type: string
+          enum:
+            - flutter
+          minLength: 1
+          maxLength: 40
+        version:
+          description: |
+            SDK version of the runtime, `major.minor.patch` with an optional suffix. Its major and minor version must equal
+            the version of an available runtime; the patch level is not compared.
+          type: string
+          maxLength: 40
+          pattern: ^[0-9]+\.[0-9]+\.[0-9]+
+          example: 3.47.7
+        compat_id:
+          description: |
+            Binary compatibility identifier of the runtime. `flutter`: the Dart snapshot hash of `libapp.so`.
+          type: string
+          maxLength: 128
+          example: 0451907c2eaa8467e848c0067bfe8ed4
+        features:
+          description: |
+            Features of the runtime that must match, in their order. `flutter`: the Dart snapshot features of
+            `libapp.so`. The features `code_comments`, `no-code_comments`, `dwarf_stack_traces` and
+            `no-dwarf_stack_traces` are ignored in every comparison.
+          type: array
+          maxItems: 32
+          items:
+            type: string
+            maxLength: 64
+          example:
+            - product
+            - no-asan
+            - no-msan
+            - no-tsan
+            - no-shared_data
+            - arm64
+            - linux
+            - no-compressed-pointers
+      required:
+        - name
+        - version
     ReleaseRequirements:
       type: object
       properties:
@@ -20945,6 +21075,8 @@ components:
             Follows the Cargo's SemVer support documented in the [Specifying Dependencies](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html)
             chapter of the Cargo reference.
           type: string
+        runtime:
+          $ref: '#/components/schemas/UiRuntime'
     CustomRelease:
       type: object
       properties:
@@ -20968,6 +21100,28 @@ components:
           format: date
         requirements:
           $ref: '#/components/schemas/ReleaseRequirements'
+    InactiveReason:
+      description: |
+        Why the installed custom component is not active: only present when the core deactivated it.
+
+        The core checks an active custom UI with a declared runtime at its first start after a firmware update. If no
+        runtime of the new firmware can run it, the core deactivates it, the default UI starts, and the reason is
+        returned here until the custom UI is enabled or installed again.
+      type: object
+      properties:
+        code:
+          description: |
+            Error code of the failed check, as the install and enable requests return it:
+            `RUNTIME_NOT_SUPPORTED`, `INVALID_ARCHIVE`, `RUNTIME_DECLARATION_MISMATCH` or `FIRMWARE_NOT_COMPATIBLE`.
+          type: string
+        message:
+          description: |
+            What was found and what was expected, e.g. `built with Flutter 3.47, this firmware has 3.50`.
+            This message is intended for error analysis and should not directly shown to the end user.
+          type: string
+      required:
+        - code
+        - message
     CustomInstall:
       description: Information about an installed custom component. The `installed` flag reports if a custom installation
       type: object
@@ -20987,10 +21141,49 @@ components:
           format: date-time
         release:
           $ref: '#/components/schemas/CustomRelease'
+        inactive_reason:
+          $ref: '#/components/schemas/InactiveReason'
       required:
         - component
         - installed
         - active
+    UiRuntimeStatus:
+      description: An available UI runtime.
+      allOf:
+        - $ref: '#/components/schemas/UiRuntime'
+        - type: object
+          properties:
+            origin:
+              description: |
+                Where the runtime comes from:
+                - `firmware`: the running firmware provides it.
+              type: string
+              enum:
+                - firmware
+            in_use:
+              description: |
+                The installed custom UI needs this runtime, whether it is active or not: its `libapp.so` has this
+                `compat_id`. `true` also while the custom UI is disabled and the runtime is not selected.
+              type: boolean
+            supported:
+              description: A custom UI can be installed and enabled on this runtime. `false` for a revoked runtime.
+              type: boolean
+          required:
+            - compat_id
+            - features
+            - origin
+            - in_use
+            - supported
+    UiRuntimes:
+      description: The available UI runtimes.
+      type: object
+      properties:
+        runtimes:
+          type: array
+          items:
+            $ref: '#/components/schemas/UiRuntimeStatus'
+      required:
+        - runtimes
     SystemLogEntry:
       type: object
       properties:
