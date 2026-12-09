@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-5a181a0e.js";
+            window.path_to_searchindex_js = "searchindex-dfdd443d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-2384133e.js"></script>
@@ -192,7 +192,7 @@ web-configurator, or provided as default user interface by a <a href="entities/e
 <tr><td>icon</td><td>optional entity command</td><td>Icon button, either a UC icon or a custom icon.</td></tr>
 <tr><td>text</td><td>optional entity command</td><td>Text button.</td></tr>
 <tr><td>numpad</td><td>-</td><td>Number pad for digit commands.</td></tr>
-<tr><td>media_player</td><td>media-player entity</td><td>Media information and controls of a media-player entity.</td></tr>
+<tr><td>media_player</td><td>media-player entity</td><td>Media information and controls of a media-player entity. See <a href="#media-player">media player widget</a>.</td></tr>
 <tr><td>sensor</td><td>sensor entity</td><td>Value and unit of a <a href="entities/entity_sensor.html">sensor entity</a>.</td></tr>
 <tr><td>select</td><td>select entity</td><td>Option selection of a <a href="entities/entity_select.html">select entity</a>.</td></tr>
 <tr><td>slider</td><td><a href="#entity-feature-target">entity feature</a></td><td>Slider to read and set a numeric entity feature. See <a href="#slider">slider widget</a>.</td></tr>
@@ -279,11 +279,54 @@ track, and the position moves by itself during playback. Seeking in a user inter
 media-player widget.</li>
 <li>🚧 Planned feature.</li>
 </ul>
+<h2 id="media-player"><a class="header" href="#media-player">Media player</a></h2>
+<blockquote class="blockquote-tag blockquote-tag-note">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
+<p>The <code>media_player</code> settings object is supported in Remote firmware 2.15.0 and newer. Older firmware ignores it and
+always shows the controls.</p>
+</blockquote>
+<p>The media player widget shows the artwork, the media information and the controls of a
+<a href="entities/entity_media_player.html">media-player entity</a>. The entity is set in the <code>media_player_id</code> property of the
+user interface item and must be an included entity of the activity.</p>
+<h3 id="configuration"><a class="header" href="#configuration">Configuration</a></h3>
+<p>The optional settings are set in the <code>media_player</code> property of the user interface item:</p>
+<pre><code class="language-json">{
+  "type": "media_player",
+  "media_player_id": "appletv.main",
+  "media_player": {
+    "show_controls": false
+  },
+  "location": { "x": 0, "y": 0 },
+  "size": { "width": 4, "height": 4 }
+}
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td>show_controls</td><td>boolean</td><td>true</td><td>Show the row of control buttons: shuffle, repeat, media browsing and source selection. See <a href="#controls">controls</a>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Without the <code>media_player</code> property, all settings have their default.</p>
+<h3 id="controls"><a class="header" href="#controls">Controls</a></h3>
+<ul>
+<li>If the widget is large enough, a row of control buttons is shown below the media information: shuffle, repeat,
+media browsing and source selection.</li>
+<li>A button is only shown if the media-player entity supports its feature: <code>shuffle</code>, <code>repeat</code>, <code>browse_media</code> or
+<code>search_media</code>, and <code>select_source</code> with a non-empty <code>source_list</code> attribute.</li>
+<li>With <code>show_controls: false</code>, the row is hidden, e.g. for a video player where shuffle and repeat aren’t used.</li>
+<li>The space of a hidden row, or of a row without a supported button, is used for the artwork.</li>
+<li>The activity bar on the pages, which shows the media information of the first media player widget of a running
+activity, follows the <code>show_controls</code> setting of that widget.</li>
+</ul>
 <h2 id="slider"><a class="header" href="#slider">Slider</a></h2>
 <p>The slider widget renders a horizontal or vertical slider for an <a href="#entity-feature-target">entity feature target</a>. The
 current value is read from the entity attribute and updated with every <code>entity_change</code> event. Moving the slider sends
 the entity command with the new value.</p>
-<h3 id="configuration"><a class="header" href="#configuration">Configuration</a></h3>
+<h3 id="configuration-1"><a class="header" href="#configuration-1">Configuration</a></h3>
 <p>The slider configuration is set in the <code>slider</code> property of the user interface item:</p>
 <pre><code class="language-json">{
   "type": "slider",
@@ -439,7 +482,7 @@ right buttons (up and down for a vertical slider) decrease and increase the valu
 <h2 id="number"><a class="header" href="#number">Number</a></h2>
 <p>The number widget shows a <a href="entities/entity_number.html">number entity</a> either as a slider, or as a value field with
 decrement and increment buttons (stepper).</p>
-<h3 id="configuration-1"><a class="header" href="#configuration-1">Configuration</a></h3>
+<h3 id="configuration-2"><a class="header" href="#configuration-2">Configuration</a></h3>
 <p>The number widget configuration is set in the <code>number</code> property of the user interface item:</p>
 <pre><code class="language-json">{
   "type": "number",
@@ -531,7 +574,7 @@ as for the stepper.</li>
 </blockquote>
 <p>The web view widget shows the web page of a <a href="entities/entity_webview.html">web view entity</a> in an activity user interface
 page, e.g. a dashboard next to the media player controls.</p>
-<h3 id="configuration-2"><a class="header" href="#configuration-2">Configuration</a></h3>
+<h3 id="configuration-3"><a class="header" href="#configuration-3">Configuration</a></h3>
 <p>The web view widget configuration is set in the <code>webview</code> property of the user interface item:</p>
 <pre><code class="language-json">{
   "type": "webview",
