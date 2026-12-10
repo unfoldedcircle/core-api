@@ -11,6 +11,7 @@ This section contains unreleased changes which will be part of an upcoming relea
 ### Added
 - `toggle` user interface item type with the `toggle` configuration object (`UserInterfaceItemToggle`: `entity_id`,
   `feature`, `show_name`, `label_position`) in the activity and remote page messages.
+- Allow dimming the profile page background image.
 
 ---
 
