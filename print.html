@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-dfdd443d.js";
+            window.path_to_searchindex_js = "searchindex-6d45d2de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-2384133e.js"></script>
@@ -1093,7 +1093,7 @@ collapsed or expanded.</p>
 <p>Activity and remote-entity user interfaces consist of pages with a button grid. The user places <em>user interface items</em>
 in the grid, defines their size and, depending on the item type, links them to an entity command or to an entity.</p>
 <p>This page describes the user interface items which are bound to an entity, so called <em>widgets</em>, and the shared
-<em>entity feature target</em> used by the slider widget and the Remote 3 touch slider.</p>
+<em>entity feature target</em> used by the slider widget, the toggle widget and the Remote 3 touch slider.</p>
 <p>The data model is defined in the <a href="https://unfoldedcircle.github.io/core-api/rest/">REST Core-API</a> in the
 <code>UserInterfaceItem</code> object. Integration drivers only define entities; the widgets are configured by the user in the
 web-configurator, or provided as default user interface by a <a href="#user-interface">remote entity</a>.</p>
@@ -1111,6 +1111,7 @@ web-configurator, or provided as default user interface by a <a href="#user-inte
 <tr><td>sensor</td><td>sensor entity</td><td>Value and unit of a <a href="#sensor-entity">sensor entity</a>.</td></tr>
 <tr><td>select</td><td>select entity</td><td>Option selection of a <a href="#select-entity">select entity</a>.</td></tr>
 <tr><td>slider</td><td><a href="#entity-feature-target">entity feature</a></td><td>Slider to read and set a numeric entity feature. See <a href="#slider">slider widget</a>.</td></tr>
+<tr><td>toggle</td><td><a href="#entity-feature-target">entity feature</a></td><td>Switch to read and change a two-state entity feature. See <a href="#toggle">toggle widget</a>.</td></tr>
 <tr><td>number</td><td>number entity</td><td>Value of a <a href="#number-entity">number entity</a> as slider or stepper. See <a href="#number">number widget</a>.</td></tr>
 <tr><td>webview</td><td>web view entity</td><td>Web page of a <a href="#web-view-entity">web view entity</a>. See <a href="#web-view">web view widget</a>.</td></tr>
 </tbody>
@@ -1138,9 +1139,11 @@ and <a href="#value-format-1">number</a> entity.</li>
 <p>Text values of a sensor entity are shown as they are. The values of the other slider-capable features are shown as
 defined in the <a href="#slider-capable-features">slider-capable features</a>.</p>
 <h2 id="entity-feature-target"><a class="header" href="#entity-feature-target">Entity feature target</a></h2>
-<p>An entity feature target references a numeric feature of an entity which can be read and set. It is used by:</p>
+<p>An entity feature target references a feature of an entity which can be read and set: a numeric feature for a slider,
+a two-state feature for a toggle. It is used by:</p>
 <ul>
 <li>the <a href="#slider">slider widget</a> in a user interface page,</li>
+<li>the <a href="#toggle">toggle widget</a> in a user interface page,</li>
 <li>the <a href="#remote-3-touch-slider">Remote 3 touch slider</a> configuration of an activity.</li>
 </ul>
 <pre><code class="language-json">{
@@ -1154,8 +1157,8 @@ defined in the <a href="#slider-capable-features">slider-capable features</a>.</
 <tr><th>Property</th><th>Required</th><th>Description</th></tr>
 </thead>
 <tbody>
-<tr><td>entity_id</td><td>yes</td><td>The entity to control. It must be part of the included entities of the activity.</td></tr>
-<tr><td>feature</td><td>no</td><td>One of the <a href="#slider-capable-features">slider-capable features</a> of the entity. Defaults to the default slider feature of the entity type.</td></tr>
+<tr><td>entity_id</td><td>yes</td><td>The entity to control. It must be part of the included entities of the activity. Not used by a toggle widget in the user interface of a remote entity.</td></tr>
+<tr><td>feature</td><td>no</td><td>One of the <a href="#slider-capable-features">slider-capable features</a> of the entity, for a toggle widget one of the <a href="#toggle-capable-features">toggle-capable features</a>. Defaults to the default feature of the entity type.</td></tr>
 </tbody>
 </table>
 </div>
@@ -1193,6 +1196,37 @@ and cannot be used as an entity feature target, neither for a slider widget nor 
 track, and the position moves by itself during playback. Seeking in a user interface page belongs in the
 media-player widget.</li>
 <li>🚧 Planned feature.</li>
+</ul>
+<h3 id="toggle-capable-features"><a class="header" href="#toggle-capable-features">Toggle-capable features</a></h3>
+<p>A toggle-capable feature pairs one two-state entity attribute (read) with an on and an off command (write), and
+optionally a toggle command. The following features can be used as entity feature target of a toggle widget:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Entity type</th><th>Feature</th><th>Default</th><th>On when</th><th>On command</th><th>Off command</th><th>Toggle command</th><th>Required entity features</th></tr>
+</thead>
+<tbody>
+<tr><td>switch</td><td>on_off</td><td>✅</td><td><code>state</code> = ON</td><td><code>on</code></td><td><code>off</code></td><td><code>toggle</code></td><td>-</td></tr>
+<tr><td>light</td><td>on_off</td><td>✅</td><td><code>state</code> = ON</td><td><code>on</code></td><td><code>off</code></td><td><code>toggle</code></td><td>-</td></tr>
+<tr><td>media_player</td><td>on_off</td><td>✅</td><td><code>state</code> = ON, PLAYING, PAUSED, BUFFERING, STANDBY</td><td><code>on</code></td><td><code>off</code></td><td><code>toggle</code></td><td><code>on_off</code></td></tr>
+<tr><td>media_player</td><td>mute</td><td></td><td><code>muted</code> = true</td><td><code>mute</code></td><td><code>unmute</code></td><td><code>mute_toggle</code></td><td><code>mute_toggle</code>, or <code>mute</code> and <code>unmute</code></td></tr>
+<tr><td>media_player</td><td>shuffle</td><td></td><td><code>shuffle</code> = true</td><td><code>shuffle { "shuffle": true }</code></td><td><code>shuffle { "shuffle": false }</code></td><td>-</td><td><code>shuffle</code></td></tr>
+<tr><td>climate</td><td>on_off</td><td>✅</td><td><code>state</code> other than OFF</td><td><code>on</code></td><td><code>off</code></td><td>-</td><td><code>on_off</code></td></tr>
+<tr><td>remote</td><td>on_off</td><td>✅</td><td><code>state</code> = ON</td><td><code>on</code></td><td><code>off</code></td><td><code>toggle</code></td><td><code>on_off</code></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>Default: the feature used if the <code>feature</code> property of the entity feature target is not specified.</li>
+<li>Every other state or value is off: e.g. <code>OFF</code>, <code>UNKNOWN</code>, or an attribute which was never reported.</li>
+<li>Required entity features: the <code>features</code> list of the entity must contain them. The <code>on_off</code> feature of a switch and
+a light is always present.</li>
+<li>The toggle command is only sent to an entity with the feature of that command: <code>toggle</code> or <code>mute_toggle</code>.</li>
+<li>A media player or remote entity with the <code>toggle</code> feature only has no known on / off state and can’t be used for the
+<code>on_off</code> feature.</li>
+<li><code>shuffle</code> has no toggle command: the <code>shuffle</code> command is sent with the opposite of the current value.</li>
+<li>A cover is not toggle-capable: it has moving states, a stop command and a position. Use icon or text items with the
+<code>open</code>, <code>close</code> and <code>stop</code> commands, or a <a href="#slider">slider widget</a> with the <code>position</code> feature.</li>
 </ul>
 <h2 id="media-player"><a class="header" href="#media-player">Media player</a></h2>
 <blockquote class="blockquote-tag blockquote-tag-note">
@@ -1394,10 +1428,149 @@ right buttons (up and down for a vertical slider) decrease and increase the valu
 <li><code>number</code> entity: <code>decrement</code> / <code>increment</code> commands.</li>
 <li>Other entity types: the feature command with the current value plus or minus the step size.</li>
 </ul>
+<h2 id="toggle"><a class="header" href="#toggle">Toggle</a></h2>
+<blockquote class="blockquote-tag blockquote-tag-note">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
+<p>The toggle widget is supported in Remote firmware 2.15.0 and newer.</p>
+</blockquote>
+<p>The toggle widget renders a switch for an <a href="#entity-feature-target">entity feature target</a> with a
+<a href="#toggle-capable-features">toggle-capable feature</a>, e.g. to switch a light, to mute an amplifier, to turn shuffle on or
+to turn a climate device on and off. The current state is read from the entity attribute and updated with every
+<code>entity_change</code> event. A tap sends the entity command to change the state.</p>
+<h3 id="configuration-2"><a class="header" href="#configuration-2">Configuration</a></h3>
+<p>The toggle configuration is set in the <code>toggle</code> property of the user interface item:</p>
+<pre><code class="language-json">{
+  "type": "toggle",
+  "text": "Mute",
+  "icon": "uc:volume-xmark",
+  "toggle": {
+    "entity_id": "denon.avr.zone_2",
+    "feature": "mute",
+    "label_position": "left"
+  },
+  "location": { "x": 0, "y": 5 },
+  "size": { "width": 2, "height": 1 }
+}
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td>entity_id</td><td>string</td><td>required ¹</td><td>Entity to control. See <a href="#entity-feature-target">entity feature target</a>.</td></tr>
+<tr><td>feature</td><td>string</td><td>type default</td><td>Toggle-capable feature of the entity. See <a href="#entity-feature-target">entity feature target</a>.</td></tr>
+<tr><td>show_name</td><td>boolean</td><td>false</td><td>Show the entity name as widget label instead of the item’s <code>text</code> field.</td></tr>
+<tr><td>label_position</td><td>enum</td><td>left</td><td><code>left</code>: the label is shown left of the switch. <code>top</code>: the label is shown above the switch.</td></tr>
+</tbody>
+</table>
+</div>
+<p>¹ Not used in the user interface of a remote entity, see <a href="#toggle-in-a-remote-entity">toggle in a remote entity</a>.</p>
+<p>The widget has one look, the switch of the settings screens of the Remote. There is no style option. The switch shows
+the state of its label: a “Mute” switch is on while the player is muted.</p>
+<p>Label rules are the same as for the sensor, select and slider widgets: if the item’s <code>text</code> field is set, it is used as
+widget label, except if <code>show_name</code> is <code>true</code>. If no label should be shown, omit <code>text</code> and leave <code>show_name</code> at
+<code>false</code>: only the switch is shown.</p>
+<p>The optional <code>icon</code> field of the item is shown left of the label, or alone if there is no label. The icon doesn’t
+change with the state.</p>
+<h3 id="layout-and-size"><a class="header" href="#layout-and-size">Layout and size</a></h3>
+<p>The switch has a fixed size and doesn’t grow with the item. The minimum and default item size is 1x1.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Size</th><th>Layout</th></tr>
+</thead>
+<tbody>
+<tr><td>1 x 1</td><td>The switch, with an optional short label or icon above it.</td></tr>
+<tr><td>2 x 1</td><td>Label and switch in one row, or the label above the switch.</td></tr>
+<tr><td>4 x 1</td><td>Full row: icon, label and switch, like a row of a settings screen.</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><code>left</code>: icon and label are left aligned, the switch is right aligned.</li>
+<li><code>top</code>: icon and label are centered above the centered switch.</li>
+<li>An item with a width of 1 always uses <code>top</code>.</li>
+<li>The label is shown on one line and truncated if it doesn’t fit.</li>
+</ul>
+<h3 id="commands"><a class="header" href="#commands">Commands</a></h3>
+<p>A tap on the widget sends one entity command:</p>
+<ol>
+<li>The toggle command of the feature, if the entity has the feature of that command (<code>toggle</code>, <code>mute_toggle</code>).</li>
+<li>Otherwise the off command if the widget shows on, and the on command if it shows off.</li>
+</ol>
+<p>With an unknown state the widget shows off. The remote doesn’t ask for a confirmation.</p>
+<h3 id="state-updates-and-feedback"><a class="header" href="#state-updates-and-feedback">State updates and feedback</a></h3>
+<ul>
+<li>The switch changes immediately when the user taps it.</li>
+<li>After the command has been sent, the widget follows the entity attribute from the <code>entity_change</code> events.</li>
+<li>If the command fails, the switch returns immediately. If the integration driver doesn’t confirm the new state within
+a few seconds, the widget falls back to the last known state. Exception: <a href="#switch-entity">switch entities</a>
+with option <code>readable: false</code> keep the shown state.</li>
+<li>While a command of the widget is not answered, further taps are ignored.</li>
+<li>An unavailable entity is shown as inactive and doesn’t accept a tap.</li>
+<li>If the entity no longer has the required features, the widget is shown as not supported and sends nothing.</li>
+</ul>
+<h3 id="toggle-in-a-remote-entity"><a class="header" href="#toggle-in-a-remote-entity">Toggle in a remote entity</a></h3>
+<p>A toggle widget can also be placed in the user interface of a <a href="#user-interface">remote entity</a>,
+by the user or in the default user interface of an integration driver. The target is always the remote entity itself
+with the <code>on_off</code> feature: a power switch showing the state of the controlled device.</p>
+<ul>
+<li><code>entity_id</code> is not used and removed by the Remote, like the <code>entity_id</code> of a command in a remote-entity page.</li>
+<li><code>feature</code> is <code>on_off</code> or omitted. The <code>toggle</code> object can be empty or omitted.</li>
+<li>The remote entity must have the <code>on_off</code> feature. A remote entity with the <code>toggle</code> feature only is refused.</li>
+<li>An invalid toggle item in the default user interface of an integration driver is removed by the Remote with a
+warning in its log, the rest of the entity is kept: a <code>toggle</code> object which can’t be read, a <code>feature</code> other than
+<code>on_off</code>, or a remote entity without the <code>on_off</code> feature.</li>
+</ul>
+<pre><code class="language-json">{
+  "type": "toggle",
+  "text": "Power",
+  "icon": "uc:power-on",
+  "toggle": {},
+  "location": { "x": 0, "y": 0 },
+  "size": { "width": 2, "height": 1 }
+}
+</code></pre>
+<h3 id="rules"><a class="header" href="#rules">Rules</a></h3>
+<p>The Remote checks the following rules when a user interface page is created or updated:</p>
+<ul>
+<li>Activity: the <code>toggle</code> configuration with <code>entity_id</code> is required, and the entity must be an available, included
+entity of the activity.</li>
+<li>The entity type must have a <a href="#toggle-capable-features">toggle-capable feature</a>, and <code>feature</code>, if set, must be one
+of them.</li>
+<li>The entity must have the required entity features of the feature.</li>
+<li>Remote entity: see <a href="#toggle-in-a-remote-entity">toggle in a remote entity</a>.</li>
+</ul>
+<p>A rule violation is refused with error code <code>400</code> and <code>code: VALIDATION_ERROR</code>. The <code>errors</code> array contains the invalid
+field and a field error code:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Code</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>items[{pos}].toggle</code></td><td>REQUIRED</td><td>Activity: the <code>toggle</code> configuration is missing.</td></tr>
+<tr><td><code>items[{pos}].toggle</code></td><td>INVALID</td><td>Remote entity: the remote entity doesn’t have the <code>on_off</code> feature.</td></tr>
+<tr><td><code>items[{pos}].toggle.entity_id</code></td><td>REQUIRED</td><td>Activity: the <code>entity_id</code> is missing.</td></tr>
+<tr><td><code>items[{pos}].toggle.entity_id</code></td><td>NOT_FOUND</td><td>Activity: the entity is not an included entity of the activity, or not available.</td></tr>
+<tr><td><code>items[{pos}].toggle.entity_id</code></td><td>INVALID</td><td>Activity: the entity type has no toggle-capable feature, or, without <code>feature</code>, the entity lacks the required entity features of the default feature.</td></tr>
+<tr><td><code>items[{pos}].toggle.feature</code></td><td>INVALID</td><td>Not a toggle-capable feature of the entity type, or the entity lacks its required entity features. Remote entity: not <code>on_off</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>{pos}</code> is the 0-based position of the item in the <code>items</code> array of the page.</p>
+<p>An integration driver can change the features of an entity later: a stored widget whose feature is missing is shown as
+not supported. A widget is removed automatically when its entity is removed from the included entities of the
+activity.</p>
+<h3 id="physical-buttons-1"><a class="header" href="#physical-buttons-1">Physical buttons</a></h3>
+<p>The OK button acts like a tap only if the screen offers D-pad navigation of the user interface items and a toggle
+widget has the focus. The activity pages of the Remote don’t offer this: map the toggle command of the entity, or its
+on and off commands, to a button of the activity instead.</p>
 <h2 id="number"><a class="header" href="#number">Number</a></h2>
 <p>The number widget shows a <a href="#number-entity">number entity</a> either as a slider, or as a value field with
 decrement and increment buttons (stepper).</p>
-<h3 id="configuration-2"><a class="header" href="#configuration-2">Configuration</a></h3>
+<h3 id="configuration-3"><a class="header" href="#configuration-3">Configuration</a></h3>
 <p>The number widget configuration is set in the <code>number</code> property of the user interface item:</p>
 <pre><code class="language-json">{
   "type": "number",
@@ -1468,7 +1641,7 @@ override.</p>
 <a href="#orientation-and-size">slider widget</a>.</p>
 </li>
 </ul>
-<h3 id="commands"><a class="header" href="#commands">Commands</a></h3>
+<h3 id="commands-1"><a class="header" href="#commands-1">Commands</a></h3>
 <ul>
 <li>Stepper: the decrement and increment buttons send the <code>decrement</code> and <code>increment</code> commands. With the widget’s <code>step</code>
 set, it is sent as <code>step</code> parameter. Without it, the commands are sent without <code>step</code>, and the integration driver
@@ -1489,7 +1662,7 @@ as for the stepper.</li>
 </blockquote>
 <p>The web view widget shows the web page of a <a href="#web-view-entity">web view entity</a> in an activity user interface
 page, e.g. a dashboard next to the media player controls.</p>
-<h3 id="configuration-3"><a class="header" href="#configuration-3">Configuration</a></h3>
+<h3 id="configuration-4"><a class="header" href="#configuration-4">Configuration</a></h3>
 <p>The web view widget configuration is set in the <code>webview</code> property of the user interface item:</p>
 <pre><code class="language-json">{
   "type": "webview",
@@ -1515,7 +1688,7 @@ page, e.g. a dashboard next to the media player controls.</p>
 </table>
 </div>
 <p>The widget has no label: the item’s <code>text</code> field is not used.</p>
-<h3 id="rules"><a class="header" href="#rules">Rules</a></h3>
+<h3 id="rules-1"><a class="header" href="#rules-1">Rules</a></h3>
 <p>The Remote checks the following rules when a user interface page is created or updated:</p>
 <ul>
 <li>The <code>webview</code> configuration with <code>webview_id</code> is required.</li>
@@ -1571,7 +1744,7 @@ loaded again afterwards.</li>
 <li>An interactive widget receives the touch input: swiping on the widget scrolls the page and doesn’t switch the user
 interface page. Make sure that a part of the page grid stays free for swiping, or use a non-interactive widget.</li>
 <li>The physical buttons keep the button mapping of the activity, e.g. the volume buttons. The
-<a href="#commands-14">commands</a> of the web view entity, e.g. <code>webview.reload</code>, can be mapped to a
+<a href="#commands-15">commands</a> of the web view entity, e.g. <code>webview.reload</code>, can be mapped to a
 button or placed as an icon or text item on a page.</li>
 <li>The widget shows no dialogs of the page and no login dialog, see the
 <a href="#activity-widget-1">activity widget</a> of the web view entity.</li>
@@ -1818,7 +1991,7 @@ entity definition of a driver.</li>
   }
 }
 </code></pre>
-<h3 id="commands-1"><a class="header" href="#commands-1">Commands</a></h3>
+<h3 id="commands-2"><a class="header" href="#commands-2">Commands</a></h3>
 <p>For all user or scene interactions with an entity, like switching it on or changing an attribute, the remote sends an
 <code>entity_command</code> message to the integration driver. This message contains the entity command with optional parameters
 to execute by the driver:</p>
@@ -1854,7 +2027,7 @@ back an error to notify that the command execution is not possible.<br>Otherwise
 <li>Once the value has been set or confirmed by the physical device, an <code>entity_change</code> event message must be sent by the
 integration driver with the new value(s). Of course, this only applies to stateful attributes and not to buttons or
 “fire and forget” commands.</li>
-<li>Exception: the commands of a <a href="#commands-14">web view entity</a> are executed by the user interface of the
+<li>Exception: the commands of a <a href="#commands-15">web view entity</a> are executed by the user interface of the
 Remote. They are never sent to the integration driver.</li>
 </ul>
 <h3 id="events"><a class="header" href="#events">Events</a></h3>
@@ -1926,7 +2099,7 @@ should be used.</p>
 <h3 id="options-1"><a class="header" href="#options-1">Options</a></h3>
 <p>None: the button entity doesn’t support additional options.</p>
 <h2 id="integration-api-2"><a class="header" href="#integration-api-2">Integration API</a></h2>
-<h3 id="commands-2"><a class="header" href="#commands-2">Commands</a></h3>
+<h3 id="commands-3"><a class="header" href="#commands-3">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> message to process the following command
 requests in <code>msg_data.cmd_id</code>.</p>
 <div class="table-wrapper">
@@ -2027,7 +2200,7 @@ their current value.</p>
 </table>
 </div>
 <h2 id="integration-api-3"><a class="header" href="#integration-api-3">Integration API</a></h2>
-<h3 id="commands-3"><a class="header" href="#commands-3">Commands</a></h3>
+<h3 id="commands-4"><a class="header" href="#commands-4">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> message to process the following command
 requests in <code>msg_data.cmd_id</code>.</p>
 <div class="table-wrapper">
@@ -2080,7 +2253,7 @@ requests in <code>msg_data.cmd_id</code>.</p>
   }
 }
 </code></pre>
-<h4 id="toggle"><a class="header" href="#toggle">toggle</a></h4>
+<h4 id="toggle-1"><a class="header" href="#toggle-1">toggle</a></h4>
 <pre><code class="language-json">{
   "kind": "req",
   "id": 124,
@@ -2207,7 +2380,7 @@ the <code>current_temperature</code> and <code>target_temperature</code> attribu
 <p>The range and step options also define the input range of the <code>temperature</code> command parameter in a command editor,
 e.g. in the web-configurator.</p>
 <h2 id="integration-api-4"><a class="header" href="#integration-api-4">Integration API</a></h2>
-<h3 id="commands-4"><a class="header" href="#commands-4">Commands</a></h3>
+<h3 id="commands-5"><a class="header" href="#commands-5">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> message to process the following command
 requests within <code>msg_data.cmd_id</code>.</p>
 <ul>
@@ -2420,7 +2593,7 @@ integration driver does not need to support the required tilt commands and event
 <h3 id="options-4"><a class="header" href="#options-4">Options</a></h3>
 <p>None: the cover entity doesn’t support additional options.</p>
 <h2 id="integration-api-5"><a class="header" href="#integration-api-5">Integration API</a></h2>
-<h3 id="commands-5"><a class="header" href="#commands-5">Commands</a></h3>
+<h3 id="commands-6"><a class="header" href="#commands-6">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> message to process the following command
 requests in <code>msg_data.cmd_id</code>.</p>
 <div class="table-wrapper">
@@ -2669,7 +2842,7 @@ controlled like setting brightness, hue, color saturation and color temperature.
 </table>
 </div>
 <h2 id="integration-api-6"><a class="header" href="#integration-api-6">Integration API</a></h2>
-<h3 id="commands-6"><a class="header" href="#commands-6">Commands</a></h3>
+<h3 id="commands-7"><a class="header" href="#commands-7">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> message to process the following command
 requests in <code>msg_data.cmd_id</code>.</p>
 <div class="table-wrapper">
@@ -2776,7 +2949,7 @@ requests in <code>msg_data.cmd_id</code>.</p>
   }
 }
 </code></pre>
-<h4 id="toggle-1"><a class="header" href="#toggle-1">toggle</a></h4>
+<h4 id="toggle-2"><a class="header" href="#toggle-2">toggle</a></h4>
 <pre><code class="language-json">{
   "kind": "req",
   "id": 123,
@@ -2848,7 +3021,7 @@ requests in <code>msg_data.cmd_id</code>.</p>
 </li>
 <li><a href="#integration-api-7">Integration API</a>
 <ul>
-<li><a href="#commands-7">Commands</a></li>
+<li><a href="#commands-8">Commands</a></li>
 <li><a href="#simple-commands">Simple Commands</a>
 <ul>
 <li><a href="#command-name-patterns">Command Name Patterns</a></li>
@@ -3097,7 +3270,7 @@ the media player with a different icon, behaviour etc.</p>
 <p>Using the <code>stable_ids</code> parameter for <code>browse</code> and <code>search</code> might incur a runtime cost and should only be used where
 stable ids are persisted, like in the <code>play_media</code> command.</p>
 <h2 id="integration-api-7"><a class="header" href="#integration-api-7">Integration API</a></h2>
-<h3 id="commands-7"><a class="header" href="#commands-7">Commands</a></h3>
+<h3 id="commands-8"><a class="header" href="#commands-8">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> message to process the following command
 requests in <code>msg_data.cmd_id</code>.</p>
 <div class="table-wrapper">
@@ -3911,7 +4084,7 @@ grouping of similar commands.</p>
 <li>Volume control: <code>VOLUME_UP</code>, <code>VOLUME_DOWN</code>, <code>MUTE_TOGGLE</code>, <code>MUTE</code>, <code>UNMUTE</code></li>
 <li>Media playback: <code>PLAY_PAUSE</code>, <code>STOP</code>, <code>PREVIOUS</code>, <code>NEXT</code>, <code>FAST_FORWARD</code>, <code>REWIND</code></li>
 </ul>
-<p>See <a href="#commands-7">media-player entity commands</a> for further commands.</p>
+<p>See <a href="#commands-8">media-player entity commands</a> for further commands.</p>
 <p>Prefixes for other common functions:</p>
 <ul>
 <li><code>INPUT_</code>: source inputs, e.g. <code>INPUT_AUX1</code>, <code>INPUT_TV</code>, <code>INPUT_RADIO</code></li>
@@ -3988,7 +4161,7 @@ definition in the Core-API.</p>
   ]
 }
 </code></pre>
-<p>See <a href="#commands-8">Commands</a> about entity commands and their short vs fully qualified syntax. For example <code>on</code> and <code>off</code> vs
+<p>See <a href="#commands-9">Commands</a> about entity commands and their short vs fully qualified syntax. For example <code>on</code> and <code>off</code> vs
 <code>remote.on</code> and <code>remote.off</code>.</p>
 <p>Button identifiers for Remote Two:</p>
 <ul>
@@ -4098,6 +4271,19 @@ definition in the Core-API.</p>
 <li>Default: 4 x 6</li>
 </ul>
 <p>The screen layout grid definition can be retrieved with the Core-API: <code>GET /api/cfg/device/screen_layout</code>.</p>
+<h5 id="power-switch"><a class="header" href="#power-switch">Power switch</a></h5>
+<p>A <code>toggle</code> item shows a power switch for the remote entity itself: it shows the <code>state</code> of the remote entity and sends
+the <code>toggle</code> command, or the <code>on</code> and <code>off</code> commands. The remote entity must have the <code>on_off</code> feature. An invalid
+toggle item is removed by the Remote with a warning in its log, the rest of the entity is kept. See
+<a href="#toggle-in-a-remote-entity">toggle in a remote entity</a>. Supported in Remote firmware 2.15.0 and newer.</p>
+<pre><code class="language-json">{
+  "type": "toggle",
+  "text": "Power",
+  "toggle": {},
+  "location": { "x": 0, "y": 0 },
+  "size": { "width": 2, "height": 1 }
+}
+</code></pre>
 <h5 id="page-background"><a class="header" href="#page-background">Page background</a></h5>
 <p>A page can have an optional <code>background</code> image that covers the whole screen behind the page items, see
 <code>UserInterfacePageBackground</code> in the <a href="https://unfoldedcircle.github.io/core-api/integration/">Integration-API</a>. The image
@@ -4107,7 +4293,7 @@ background is removed by the Remote with a warning in its log, the rest of the e
 <pre><code class="language-json">"background": { "image": "custom:living_room.jpg", "scale": "fill", "align": "center", "dim": 40 }
 </code></pre>
 <h2 id="integration-api-8"><a class="header" href="#integration-api-8">Integration API</a></h2>
-<h3 id="commands-8"><a class="header" href="#commands-8">Commands</a></h3>
+<h3 id="commands-9"><a class="header" href="#commands-9">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> WebSocket message to process the following
 command requests in <code>msg_data.cmd_id</code>. See <a href="#command-examples-6">Command examples</a> and <a href="https://unfoldedcircle.github.io/core-api/integration/">Integration-API</a>
 for the full message structure.</p>
@@ -4142,7 +4328,7 @@ and controlled device.</li>
 </ul>
 <h4 id="using-commands-for-button-mappings-and-ui-elements"><a class="header" href="#using-commands-for-button-mappings-and-ui-elements">Using commands for button mappings and UI elements</a></h4>
 <p>‼️ Attention: the <code>cmd_id</code> for button mapping and UI item commands is slightly different than the remote-entity
-<a href="#commands-8">Commands</a>!</p>
+<a href="#commands-9">Commands</a>!</p>
 <ul>
 <li>Core-API button mapping and UI item commands:
 <ul>
@@ -4151,14 +4337,14 @@ and controlled device.</li>
 </li>
 <li>Integration-API entity commands:
 <ul>
-<li>The <code>cmd_id</code> value refers to the defined <a href="#commands-8">Commands</a> without the entity type prefix.</li>
+<li>The <code>cmd_id</code> value refers to the defined <a href="#commands-9">Commands</a> without the entity type prefix.</li>
 <li>A simple command will always be wrapped into the remote-entity command <code>send_cmd</code>.</li>
 </ul>
 </li>
 </ul>
 <p>When defining commands in button mappings or UI elements, either entity commands or simple commands can be used.</p>
 <ul>
-<li>Entity commands are all the commands an entity defines (see <code>cmd_id</code> column in <a href="#commands-8">Commands</a> above). Example:</li>
+<li>Entity commands are all the commands an entity defines (see <code>cmd_id</code> column in <a href="#commands-9">Commands</a> above). Example:</li>
 </ul>
 <pre><code class="language-json">{
   "cmd_id": "toggle"
@@ -4243,7 +4429,7 @@ changes.</p>
   }
 }
 </code></pre>
-<h4 id="toggle-2"><a class="header" href="#toggle-2">toggle</a></h4>
+<h4 id="toggle-3"><a class="header" href="#toggle-3">toggle</a></h4>
 <pre><code class="language-json">{
   "kind": "req",
   "id": 124,
@@ -4559,7 +4745,7 @@ means the window is open and <code>off</code> means the window is closed.</p>
 </table>
 </div>
 <h2 id="integration-api-9"><a class="header" href="#integration-api-9">Integration API</a></h2>
-<h3 id="commands-9"><a class="header" href="#commands-9">Commands</a></h3>
+<h3 id="commands-10"><a class="header" href="#commands-10">Commands</a></h3>
 <p>The sensor entity doesn’t support any commands.</p>
 <h3 id="events-8"><a class="header" href="#events-8">Events</a></h3>
 <p>The <code>entity_change</code> event must be emitted by the integration driver if the state or an attribute of a sensor changes.</p>
@@ -4809,7 +4995,7 @@ functionality!</li>
 </li>
 </ul>
 <h2 id="integration-api-10"><a class="header" href="#integration-api-10">Integration API</a></h2>
-<h3 id="commands-10"><a class="header" href="#commands-10">Commands</a></h3>
+<h3 id="commands-11"><a class="header" href="#commands-11">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> message to process the following command
 requests in <code>msg_data.cmd_id</code>.</p>
 <div class="table-wrapper">
@@ -4976,7 +5162,7 @@ changed at runtime.</p>
 <h3 id="options-10"><a class="header" href="#options-10">Options</a></h3>
 <p>None.</p>
 <h2 id="integration-api-11"><a class="header" href="#integration-api-11">Integration API</a></h2>
-<h3 id="commands-11"><a class="header" href="#commands-11">Commands</a></h3>
+<h3 id="commands-12"><a class="header" href="#commands-12">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> message to process the following command
 requests in <code>msg_data.cmd_id</code>.</p>
 <div class="table-wrapper">
@@ -5309,7 +5495,7 @@ integration driver. If neither is set, <code>auto</code> is used.</li>
 <code>slider</code> or <code>stepper</code> of the widget takes precedence over the user override and the option of the integration driver.</li>
 </ul>
 <h2 id="integration-api-12"><a class="header" href="#integration-api-12">Integration API</a></h2>
-<h3 id="commands-12"><a class="header" href="#commands-12">Commands</a></h3>
+<h3 id="commands-13"><a class="header" href="#commands-13">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> message to process the following command
 requests in <code>msg_data.cmd_id</code>.</p>
 <div class="table-wrapper">
@@ -5708,7 +5894,7 @@ available features.</p>
     R--)U: assistant_event (finished)
 </pre>
 
-<h3 id="commands-13"><a class="header" href="#commands-13">Commands</a></h3>
+<h3 id="commands-14"><a class="header" href="#commands-14">Commands</a></h3>
 <p>The integration driver has to implement a handler for the <code>entity_command</code> WebSocket message to process the following
 command requests in <code>msg_data.cmd_id</code>. See <a href="https://unfoldedcircle.github.io/core-api/integration/">Integration-API</a>
 for the full message structure.</p>
@@ -5935,7 +6121,7 @@ The <code>session_id</code> is used to identify the audio stream.</p>
 <li><a href="#global-web-view-settings">Global web view settings</a></li>
 <li><a href="#user-interface-1">User interface</a></li>
 <li><a href="#device-state-for-web-pages">Device state for web pages</a></li>
-<li><a href="#commands-14">Commands</a></li>
+<li><a href="#commands-15">Commands</a></li>
 <li><a href="#core-api-1">Core-API</a></li>
 <li><a href="#integration-api-14">Integration API</a></li>
 </ul>
@@ -5950,7 +6136,7 @@ system, or defined by the user in the web-configurator. Both kinds use the same 
 <a href="#profile-page-tile">profile page tile</a>.</li>
 <li>In an activity user interface, the <a href="#web-view">web view widget</a> shows the web page in the page grid.
 An activity can contain at most one web view widget, with a minimum size of 3 × 3 grid fields.</li>
-<li>The <a href="#commands-14">commands</a> of a web view entity work like the commands of other entities: in activity sequences,
+<li>The <a href="#commands-15">commands</a> of a web view entity work like the commands of other entities: in activity sequences,
 macros, button mappings, activity user interface items and from other systems with the Core-API, e.g. to open a
 dashboard with a button.</li>
 </ul>
@@ -6624,7 +6810,7 @@ cookies without an expiry date, end when the user interface restarts.</li>
 <li>Credentials entered in a login dialog of a web view are kept until the user interface restarts. Credentials
 configured in the <code>auth</code> option of a web view entity are sent again automatically.</li>
 <li>Clearing website data, with the <code>website_data</code> setting, the clear buttons in the web view settings of the Remote, or
-the <code>clear_cache</code> and <code>clear_data</code> <a href="#commands-14">commands</a>, affects all web views.</li>
+the <code>clear_cache</code> and <code>clear_data</code> <a href="#commands-15">commands</a>, affects all web views.</li>
 </ul>
 <p><code>website_data</code> defines what happens with the website data when a web view is closed: when the fullscreen web view is
 closed, or when the activity user interface page with the web view widget is left.</p>
@@ -6647,7 +6833,7 @@ entity. Tapping the tile opens the <a href="#fullscreen-web-view">fullscreen web
 tapped.</p>
 <h3 id="fullscreen-web-view"><a class="header" href="#fullscreen-web-view">Fullscreen web view</a></h3>
 <p>The fullscreen web view covers the whole screen. It is opened by tapping a profile page tile, by the <code>open</code>
-<a href="#commands-14">command</a>, e.g. from an icon on an activity user interface page, by tapping a web view widget which is not
+<a href="#commands-15">command</a>, e.g. from an icon on an activity user interface page, by tapping a web view widget which is not
 interactive, or from the list of included entities of an activity.</p>
 <ul>
 <li>With the <code>show_navigation</code> option, the web view shows controls to go back, go forward, reload the page and close the
@@ -6914,7 +7100,7 @@ buttons of the Remote, compared with the <a href="#buttons">keys</a> the Remote 
 device state API, Page Visibility, the network state and the timer rate, with a log of every event. Needs the
 <code>device_api</code> option.</li>
 </ul>
-<h2 id="commands-14"><a class="header" href="#commands-14">Commands</a></h2>
+<h2 id="commands-15"><a class="header" href="#commands-15">Commands</a></h2>
 <p>The commands of a web view entity are executed by the user interface of the Remote. They work like the commands of
 other entities: in activity on- and off-sequences, macros, button mappings, activity user interface items, and with
 <code>PUT /api/entities/{entityId}/command</code> or <code>execute_entity_command</code> from any Core-API client. Tapping a tile opens the
@@ -7120,7 +7306,7 @@ entity, and an <code>entity_available</code> event with it doesn’t change the 
 </ul>
 <h3 id="commands-1-1"><a class="header" href="#commands-1-1">Commands</a></h3>
 <p>Web view commands are never sent to integration drivers: they are executed by the user interface of the Remote, see
-<a href="#commands-14">commands</a>.</p>
+<a href="#commands-15">commands</a>.</p>
 <h3 id="events-13"><a class="header" href="#events-13">Events</a></h3>
 <p>The <code>entity_change</code> event can be emitted by the integration driver if the state of the web view changes, like for any
 other entity.</p>

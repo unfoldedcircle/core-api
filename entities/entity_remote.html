@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-dfdd443d.js";
+            window.path_to_searchindex_js = "../searchindex-6d45d2de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-2384133e.js"></script>
@@ -473,6 +473,19 @@ definition in the Core-API.</p>
 <li>Default: 4 x 6</li>
 </ul>
 <p>The screen layout grid definition can be retrieved with the Core-API: <code>GET /api/cfg/device/screen_layout</code>.</p>
+<h5 id="power-switch"><a class="header" href="#power-switch">Power switch</a></h5>
+<p>A <code>toggle</code> item shows a power switch for the remote entity itself: it shows the <code>state</code> of the remote entity and sends
+the <code>toggle</code> command, or the <code>on</code> and <code>off</code> commands. The remote entity must have the <code>on_off</code> feature. An invalid
+toggle item is removed by the Remote with a warning in its log, the rest of the entity is kept. See
+<a href="../ui-widgets.html#toggle-in-a-remote-entity">toggle in a remote entity</a>. Supported in Remote firmware 2.15.0 and newer.</p>
+<pre><code class="language-json">{
+  "type": "toggle",
+  "text": "Power",
+  "toggle": {},
+  "location": { "x": 0, "y": 0 },
+  "size": { "width": 2, "height": 1 }
+}
+</code></pre>
 <h5 id="page-background"><a class="header" href="#page-background">Page background</a></h5>
 <p>A page can have an optional <code>background</code> image that covers the whole screen behind the page items, see
 <code>UserInterfacePageBackground</code> in the <a href="https://unfoldedcircle.github.io/core-api/integration/">Integration-API</a>. The image
