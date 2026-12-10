@@ -18686,6 +18686,13 @@ components:
         image:
           type: string
           description: Optional image identifier
+        image_dim:
+          description: |
+            Darkening of the background `image` in percent: a black layer with this opacity is drawn over the image, so
+            that the page name stays readable. `0` shows the image unchanged. Not set: the remote uses 70 %.
+          type: integer
+          minimum: 0
+          maximum: 80
         items:
           type: array
           description: Page items. Omitted in the response of creating a page without items.
@@ -18715,6 +18722,13 @@ components:
           $ref: '#/components/schemas/Name'
         image:
           $ref: '#/components/schemas/ImageIdentifier'
+        image_dim:
+          description: |
+            Darkening of the background `image` in percent: a black layer with this opacity is drawn over the image, so
+            that the page name stays readable. `0` shows the image unchanged. Not set: the remote uses 70 %.
+          type: integer
+          minimum: 0
+          maximum: 80
         items:
           type: array
           description: |
@@ -18738,6 +18752,14 @@ components:
         image:
           $ref: '#/components/schemas/ImageIdentifier'
           description: Image identifier with the `custom:` prefix. An empty string removes the image.
+        image_dim:
+          description: |
+            Darkening of the background `image` in percent: a black layer with this opacity is drawn over the image, so
+            that the page name stays readable. `0` shows the image unchanged. Not set: the remote uses 70 %.
+            A missing property keeps the value; there is no way to remove it, set `70` for the default.
+          type: integer
+          minimum: 0
+          maximum: 80
         items:
           type: array
           description: |
