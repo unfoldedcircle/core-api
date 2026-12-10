@@ -15304,7 +15304,8 @@ components:
     EntityFeatureTarget:
       description: |
         Reference to a numeric entity feature which can be read and set, for example `light.dim` or
-        `media_player.volume`. Used by the Remote 3 touch slider and the slider user interface widget.
+        `media_player.volume`. Used by the Remote 3 touch slider and the slider user interface widget. The toggle widget
+        uses the same properties with its toggle-capable features.
 
         See [user interface widgets](https://github.com/unfoldedcircle/core-api/blob/main/doc/ui-widgets.md) for the
         supported features and the default feature of each entity type.
@@ -15535,6 +15536,8 @@ components:
         - `webview`: show the web page of a web view entity, specified in the `webview` configuration object.
           The web view entity must be part of the included entities in the activity. At most one per activity, minimum
           size 3 x 3. Not supported in the user interface of a remote entity.
+        - `toggle`: show a switch bound to a two-state entity feature specified in the `toggle` configuration object.
+          In the user interface of a remote entity the switch is bound to the remote entity itself.
       type: string
       enum:
         - icon
@@ -15546,6 +15549,7 @@ components:
         - slider
         - number
         - webview
+        - toggle
     UserInterfaceItemMediaPlayer:
       description: |
         Media player item settings. Only used for item type `media_player`, whose media-player entity is set in the
@@ -15795,6 +15799,70 @@ components:
         - webview_id: uc_web.main.0f3b6f0e-6b8c-4a43-9d38-2b1e8a3f0c11
           interactive: false
           zoom: 60
+    ToggleLabelPosition:
+      description: |
+        Position of the label of a toggle widget:
+        - `left`: the label is shown left of the switch.
+        - `top`: the label is shown above the switch. Always used for an item with a width of 1.
+
+        A client must treat an unknown value like the default value, so that new values can be added later. The Remote
+        rejects unknown values.
+      type: string
+      enum:
+        - left
+        - top
+      default: left
+    UserInterfaceItemToggle:
+      description: |
+        Toggle item configuration.
+        The toggle reads the current state from the entity attribute of the referenced feature and sends the
+        corresponding entity command when the user taps it: the toggle command if the entity supports it, otherwise the
+        on or off command.
+        If the user interface `text` field is set, it is used as a widget label, except if `show_name` is set to true.
+        If no widget label should be shown, omit the item's `text` field and set `show_name` to false.
+        The item's optional `icon` is shown left of the label.
+
+        The `entity_id` and `feature` properties are the ones of an `EntityFeatureTarget`, with the toggle-capable
+        features of the entity.
+
+        Rules, checked when a user interface page is created or updated. A violation is refused with error code `400`
+        and `code: VALIDATION_ERROR`, with the field and field error code in `errors`:
+        - Activity: the `toggle` configuration is required (`items[{pos}].toggle`: `REQUIRED`), and its `entity_id`
+          (`items[{pos}].toggle.entity_id`: `REQUIRED`).
+        - Activity: the entity must be an included entity of the activity (`items[{pos}].toggle.entity_id`:
+          `NOT_FOUND`).
+        - The entity type must have a toggle-capable feature (`items[{pos}].toggle.entity_id`: `INVALID`), a specified
+          `feature` must be one of them, and the entity must have the entity features it requires
+          (`items[{pos}].toggle.feature`, or `items[{pos}].toggle.entity_id` for the default feature: `INVALID`).
+        - Remote entity: `entity_id` is removed, `feature` must be `on_off` or omitted (`items[{pos}].toggle.feature`:
+          `INVALID`), and the remote entity must have the `on_off` feature (`items[{pos}].toggle`: `INVALID`).
+
+        See [user interface widgets](https://github.com/unfoldedcircle/core-api/blob/main/doc/ui-widgets.md#toggle) for
+        the supported entity features.
+      type: object
+      properties:
+        entity_id:
+          description: |
+            The entity to control. Required in an activity: the entity must be part of the included entities.
+            Not used in the user interface of a remote entity, where the remote entity itself is controlled; the
+            value is removed.
+          $ref: '#/components/schemas/EntityId'
+        feature:
+          description: |
+            The feature to control. One of the toggle-capable features of the entity.
+            The default toggle feature of the entity type (`on_off`) is controlled if not specified.
+          type: string
+        show_name:
+          description: Show the entity name as widget label instead of the user interface item's `text` field.
+          type: boolean
+          default: false
+        label_position:
+          $ref: '#/components/schemas/ToggleLabelPosition'
+      examples:
+        - entity_id: denon.avr.zone_2
+          feature: mute
+          label_position: left
+        - {}
     GridLocation:
       description: Button placement in the grid with 0-based coordinates.
       type: object
@@ -15822,10 +15890,11 @@ components:
           default: 1
     UserInterfaceItem:
       description: |
-        A user interface item is either an icon, text, sensor value, select box, slider, number entity, web page of a web
-        view entity or media information from a media-player entity.
+        A user interface item is either an icon, text, sensor value, select box, slider, toggle switch, number entity, web
+        page of a web view entity or media information from a media-player entity.
         - Icon and text items can be static or linked to a command specified in the `command` field.
         - The command object can only be used for `icon` and `text` items.
+        - The `icon` field is used by `icon` items, and as optional label icon by `toggle` items.
         - Default size is 1x1 if not specified.
       type: object
       properties:
@@ -15851,6 +15920,8 @@ components:
           $ref: '#/components/schemas/UserInterfaceItemNumber'
         webview:
           $ref: '#/components/schemas/UserInterfaceItemWebview'
+        toggle:
+          $ref: '#/components/schemas/UserInterfaceItemToggle'
         command:
           $ref: '#/components/schemas/EntityCommand'
         location:
