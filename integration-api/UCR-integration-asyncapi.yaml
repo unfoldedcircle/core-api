@@ -4074,8 +4074,9 @@ components:
 
     UserInterfaceItem:
       description: |
-        A user interface item is either an icon, text or media information from a media-player entity.
+        A user interface item is either an icon, text, toggle switch or media information from a media-player entity.
         - Icon and text items can be static or linked to a command specified in the `command` field.
+        - The `icon` field is used by `icon` items, and as optional label icon by `toggle` items.
         - Default size is 1x1 if not specified.
       type: object
       properties:
@@ -4084,11 +4085,14 @@ components:
             Type of the user interface item:
             - `icon`: show an icon, either a UC icon or a custom icon. Field `icon` must contain the icon identifier.
             - `text`: show text only from field `text`.
+            - `toggle`: show a power switch for the remote entity itself, configured in the optional `toggle` object.
+              The remote entity must have the `on_off` feature. Supported in Remote firmware 2.15.0 and newer.
           type: string
           enum:
             - icon
             - text
             - numpad
+            - toggle
         icon:
           description: |
             Optional icon identifier. The identifier consists of a prefix and a resource identifier, separated by `:`.
@@ -4098,6 +4102,8 @@ components:
           type: string
         text:
           type: string
+        toggle:
+          $ref: '#/components/schemas/UserInterfaceItemToggle'
         command:
           $ref: '#/components/schemas/EntityCommand'
         location:
@@ -4107,6 +4113,46 @@ components:
       required:
         - type
         - location
+
+    UserInterfaceItemToggle:
+      description: |
+        Toggle item configuration in the user interface of a remote entity.
+        The switch is bound to the `on_off` feature of the remote entity itself: it shows the `state` attribute and
+        sends the `toggle` command if the remote entity has the `toggle` feature, otherwise the `on` or `off` command.
+        If the user interface `text` field is set, it is used as a widget label, except if `show_name` is set to true.
+        If no widget label should be shown, omit the item's `text` field and set `show_name` to false.
+        The item's optional `icon` is shown left of the label.
+
+        The object can be empty or omitted. An `entity_id` is not used and removed by the Remote.
+        An invalid toggle item is removed by the Remote with a warning in its log, the rest of the entity is kept: a
+        `toggle` object which can't be read, a `feature` other than `on_off`, or a remote entity without the `on_off`
+        feature.
+
+        See [user interface widgets](https://github.com/unfoldedcircle/core-api/blob/main/doc/ui-widgets.md#toggle-in-a-remote-entity).
+      type: object
+      properties:
+        feature:
+          description: The feature to control. Only `on_off` is supported, which is also the default if not specified.
+          type: string
+          enum:
+            - on_off
+        show_name:
+          description: Show the entity name as widget label instead of the user interface item's `text` field.
+          type: boolean
+          default: false
+        label_position:
+          description: |
+            Position of the label:
+            - `left`: the label is shown left of the switch.
+            - `top`: the label is shown above the switch. Always used for an item with a width of 1.
+          type: string
+          enum:
+            - left
+            - top
+          default: left
+      examples:
+        - {}
+        - label_position: top
 
     Grid:
       description: Grid layout size.

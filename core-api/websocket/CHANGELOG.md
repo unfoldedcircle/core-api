@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This section contains unreleased changes which will be part of an upcoming release. 
 
+### Added
+- `toggle` user interface item type with the `toggle` configuration object (`UserInterfaceItemToggle`: `entity_id`,
+  `feature`, `show_name`, `label_position`) in the activity and remote page messages.
+
 ---
 
 ## 0.53.0

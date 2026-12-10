@@ -4,7 +4,7 @@ Activity and remote-entity user interfaces consist of pages with a button grid. 
 in the grid, defines their size and, depending on the item type, links them to an entity command or to an entity.
 
 This page describes the user interface items which are bound to an entity, so called _widgets_, and the shared
-_entity feature target_ used by the slider widget and the Remote 3 touch slider.
+_entity feature target_ used by the slider widget, the toggle widget and the Remote 3 touch slider.
 
 The data model is defined in the [REST Core-API](https://unfoldedcircle.github.io/core-api/rest/) in the
 `UserInterfaceItem` object. Integration drivers only define entities; the widgets are configured by the user in the
@@ -21,6 +21,7 @@ web-configurator, or provided as default user interface by a [remote entity](ent
 | sensor       | sensor entity                            | Value and unit of a [sensor entity](entities/entity_sensor.md).                                           |
 | select       | select entity                            | Option selection of a [select entity](entities/entity_select.md).                                         |
 | slider       | [entity feature](#entity-feature-target) | Slider to read and set a numeric entity feature. See [slider widget](#slider).                            |
+| toggle       | [entity feature](#entity-feature-target) | Switch to read and change a two-state entity feature. See [toggle widget](#toggle).                       |
 | number       | number entity                            | Value of a [number entity](entities/entity_number.md) as slider or stepper. See [number widget](#number). |
 | webview      | web view entity                          | Web page of a [web view entity](entities/entity_webview.md). See [web view widget](#web-view).            |
 
@@ -50,9 +51,11 @@ defined in the [slider-capable features](#slider-capable-features).
 
 ## Entity feature target
 
-An entity feature target references a numeric feature of an entity which can be read and set. It is used by:
+An entity feature target references a feature of an entity which can be read and set: a numeric feature for a slider,
+a two-state feature for a toggle. It is used by:
 
 - the [slider widget](#slider) in a user interface page,
+- the [toggle widget](#toggle) in a user interface page,
 - the [Remote 3 touch slider](#remote-3-touch-slider) configuration of an activity.
 
 ```json
@@ -64,8 +67,8 @@ An entity feature target references a numeric feature of an entity which can be 
 
 | Property  | Required | Description                                                                                                                     |
 |-----------|----------|---------------------------------------------------------------------------------------------------------------------------------|
-| entity_id | yes      | The entity to control. It must be part of the included entities of the activity.                                                |
-| feature   | no       | One of the [slider-capable features](#slider-capable-features) of the entity. Defaults to the default slider feature of the entity type. |
+| entity_id | yes      | The entity to control. It must be part of the included entities of the activity. Not used by a toggle widget in the user interface of a remote entity. |
+| feature   | no       | One of the [slider-capable features](#slider-capable-features) of the entity, for a toggle widget one of the [toggle-capable features](#toggle-capable-features). Defaults to the default feature of the entity type. |
 
 ### Slider-capable features
 
@@ -96,6 +99,32 @@ the value range, step and formatting of each feature. The following features can
   track, and the position moves by itself during playback. Seeking in a user interface page belongs in the
   media-player widget.
 - 🚧 Planned feature.
+
+### Toggle-capable features
+
+A toggle-capable feature pairs one two-state entity attribute (read) with an on and an off command (write), and
+optionally a toggle command. The following features can be used as entity feature target of a toggle widget:
+
+| Entity type  | Feature | Default | On when                                           | On command                    | Off command                    | Toggle command | Required entity features              |
+|--------------|---------|---------|---------------------------------------------------|-------------------------------|--------------------------------|----------------|---------------------------------------|
+| switch       | on_off  | ✅       | `state` = ON                                      | `on`                          | `off`                          | `toggle`       | -                                     |
+| light        | on_off  | ✅       | `state` = ON                                      | `on`                          | `off`                          | `toggle`       | -                                     |
+| media_player | on_off  | ✅       | `state` = ON, PLAYING, PAUSED, BUFFERING, STANDBY | `on`                          | `off`                          | `toggle`       | `on_off`                              |
+| media_player | mute    |         | `muted` = true                                    | `mute`                        | `unmute`                       | `mute_toggle`  | `mute_toggle`, or `mute` and `unmute` |
+| media_player | shuffle |         | `shuffle` = true                                  | `shuffle { "shuffle": true }` | `shuffle { "shuffle": false }` | -              | `shuffle`                             |
+| climate      | on_off  | ✅       | `state` other than OFF                            | `on`                          | `off`                          | -              | `on_off`                              |
+| remote       | on_off  | ✅       | `state` = ON                                      | `on`                          | `off`                          | `toggle`       | `on_off`                              |
+
+- Default: the feature used if the `feature` property of the entity feature target is not specified.
+- Every other state or value is off: e.g. `OFF`, `UNKNOWN`, or an attribute which was never reported.
+- Required entity features: the `features` list of the entity must contain them. The `on_off` feature of a switch and
+  a light is always present.
+- The toggle command is only sent to an entity with the feature of that command: `toggle` or `mute_toggle`.
+- A media player or remote entity with the `toggle` feature only has no known on / off state and can't be used for the
+  `on_off` feature.
+- `shuffle` has no toggle command: the `shuffle` command is sent with the opposite of the current value.
+- A cover is not toggle-capable: it has moving states, a stop command and a position. Use icon or text items with the
+  `open`, `close` and `stop` commands, or a [slider widget](#slider) with the `position` feature.
 
 ## Media player
 
@@ -277,6 +306,148 @@ right buttons (up and down for a vertical slider) decrease and increase the valu
 
 - `number` entity: `decrement` / `increment` commands.
 - Other entity types: the feature command with the current value plus or minus the step size.
+
+## Toggle
+
+> [!NOTE]
+> The toggle widget is supported in Remote firmware 2.15.0 and newer.
+
+The toggle widget renders a switch for an [entity feature target](#entity-feature-target) with a
+[toggle-capable feature](#toggle-capable-features), e.g. to switch a light, to mute an amplifier, to turn shuffle on or
+to turn a climate device on and off. The current state is read from the entity attribute and updated with every
+`entity_change` event. A tap sends the entity command to change the state.
+
+### Configuration
+
+The toggle configuration is set in the `toggle` property of the user interface item:
+
+```json
+{
+  "type": "toggle",
+  "text": "Mute",
+  "icon": "uc:volume-xmark",
+  "toggle": {
+    "entity_id": "denon.avr.zone_2",
+    "feature": "mute",
+    "label_position": "left"
+  },
+  "location": { "x": 0, "y": 5 },
+  "size": { "width": 2, "height": 1 }
+}
+```
+
+| Property       | Type    | Default      | Description                                                                                |
+|----------------|---------|--------------|--------------------------------------------------------------------------------------------|
+| entity_id      | string  | required ¹   | Entity to control. See [entity feature target](#entity-feature-target).                    |
+| feature        | string  | type default | Toggle-capable feature of the entity. See [entity feature target](#entity-feature-target). |
+| show_name      | boolean | false        | Show the entity name as widget label instead of the item's `text` field.                   |
+| label_position | enum    | left         | `left`: the label is shown left of the switch. `top`: the label is shown above the switch. |
+
+¹ Not used in the user interface of a remote entity, see [toggle in a remote entity](#toggle-in-a-remote-entity).
+
+The widget has one look, the switch of the settings screens of the Remote. There is no style option. The switch shows
+the state of its label: a "Mute" switch is on while the player is muted.
+
+Label rules are the same as for the sensor, select and slider widgets: if the item's `text` field is set, it is used as
+widget label, except if `show_name` is `true`. If no label should be shown, omit `text` and leave `show_name` at
+`false`: only the switch is shown.
+
+The optional `icon` field of the item is shown left of the label, or alone if there is no label. The icon doesn't
+change with the state.
+
+### Layout and size
+
+The switch has a fixed size and doesn't grow with the item. The minimum and default item size is 1x1.
+
+| Size  | Layout                                                             |
+|-------|--------------------------------------------------------------------|
+| 1 x 1 | The switch, with an optional short label or icon above it.         |
+| 2 x 1 | Label and switch in one row, or the label above the switch.        |
+| 4 x 1 | Full row: icon, label and switch, like a row of a settings screen. |
+
+- `left`: icon and label are left aligned, the switch is right aligned.
+- `top`: icon and label are centered above the centered switch.
+- An item with a width of 1 always uses `top`.
+- The label is shown on one line and truncated if it doesn't fit.
+
+### Commands
+
+A tap on the widget sends one entity command:
+
+1. The toggle command of the feature, if the entity has the feature of that command (`toggle`, `mute_toggle`).
+2. Otherwise the off command if the widget shows on, and the on command if it shows off.
+
+With an unknown state the widget shows off. The remote doesn't ask for a confirmation.
+
+### State updates and feedback
+
+- The switch changes immediately when the user taps it.
+- After the command has been sent, the widget follows the entity attribute from the `entity_change` events.
+- If the command fails, the switch returns immediately. If the integration driver doesn't confirm the new state within
+  a few seconds, the widget falls back to the last known state. Exception: [switch entities](entities/entity_switch.md)
+  with option `readable: false` keep the shown state.
+- While a command of the widget is not answered, further taps are ignored.
+- An unavailable entity is shown as inactive and doesn't accept a tap.
+- If the entity no longer has the required features, the widget is shown as not supported and sends nothing.
+
+### Toggle in a remote entity
+
+A toggle widget can also be placed in the user interface of a [remote entity](entities/entity_remote.md#user-interface),
+by the user or in the default user interface of an integration driver. The target is always the remote entity itself
+with the `on_off` feature: a power switch showing the state of the controlled device.
+
+- `entity_id` is not used and removed by the Remote, like the `entity_id` of a command in a remote-entity page.
+- `feature` is `on_off` or omitted. The `toggle` object can be empty or omitted.
+- The remote entity must have the `on_off` feature. A remote entity with the `toggle` feature only is refused.
+- An invalid toggle item in the default user interface of an integration driver is removed by the Remote with a
+  warning in its log, the rest of the entity is kept: a `toggle` object which can't be read, a `feature` other than
+  `on_off`, or a remote entity without the `on_off` feature.
+
+```json
+{
+  "type": "toggle",
+  "text": "Power",
+  "icon": "uc:power-on",
+  "toggle": {},
+  "location": { "x": 0, "y": 0 },
+  "size": { "width": 2, "height": 1 }
+}
+```
+
+### Rules
+
+The Remote checks the following rules when a user interface page is created or updated:
+
+- Activity: the `toggle` configuration with `entity_id` is required, and the entity must be an available, included
+  entity of the activity.
+- The entity type must have a [toggle-capable feature](#toggle-capable-features), and `feature`, if set, must be one
+  of them.
+- The entity must have the required entity features of the feature.
+- Remote entity: see [toggle in a remote entity](#toggle-in-a-remote-entity).
+
+A rule violation is refused with error code `400` and `code: VALIDATION_ERROR`. The `errors` array contains the invalid
+field and a field error code:
+
+| Field                           | Code      | Description                                                                                                   |
+|---------------------------------|-----------|---------------------------------------------------------------------------------------------------------------|
+| `items[{pos}].toggle`           | REQUIRED  | Activity: the `toggle` configuration is missing.                                                              |
+| `items[{pos}].toggle`           | INVALID   | Remote entity: the remote entity doesn't have the `on_off` feature.                                           |
+| `items[{pos}].toggle.entity_id` | REQUIRED  | Activity: the `entity_id` is missing.                                                                         |
+| `items[{pos}].toggle.entity_id` | NOT_FOUND | Activity: the entity is not an included entity of the activity, or not available.                            |
+| `items[{pos}].toggle.entity_id` | INVALID   | Activity: the entity type has no toggle-capable feature, or, without `feature`, the entity lacks the required entity features of the default feature. |
+| `items[{pos}].toggle.feature`   | INVALID   | Not a toggle-capable feature of the entity type, or the entity lacks its required entity features. Remote entity: not `on_off`. |
+
+`{pos}` is the 0-based position of the item in the `items` array of the page.
+
+An integration driver can change the features of an entity later: a stored widget whose feature is missing is shown as
+not supported. A widget is removed automatically when its entity is removed from the included entities of the
+activity.
+
+### Physical buttons
+
+The OK button acts like a tap only if the screen offers D-pad navigation of the user interface items and a toggle
+widget has the focus. The activity pages of the Remote don't offer this: map the toggle command of the entity, or its
+on and off commands, to a button of the activity instead.
 
 ## Number
 

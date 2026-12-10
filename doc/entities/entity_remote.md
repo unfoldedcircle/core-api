@@ -298,6 +298,23 @@ Screen grid sizes for Remote Two:
 
 The screen layout grid definition can be retrieved with the Core-API: `GET /api/cfg/device/screen_layout`.
 
+##### Power switch
+
+A `toggle` item shows a power switch for the remote entity itself: it shows the `state` of the remote entity and sends
+the `toggle` command, or the `on` and `off` commands. The remote entity must have the `on_off` feature. An invalid
+toggle item is removed by the Remote with a warning in its log, the rest of the entity is kept. See
+[toggle in a remote entity](../ui-widgets.md#toggle-in-a-remote-entity). Supported in Remote firmware 2.15.0 and newer.
+
+```json
+{
+  "type": "toggle",
+  "text": "Power",
+  "toggle": {},
+  "location": { "x": 0, "y": 0 },
+  "size": { "width": 2, "height": 1 }
+}
+```
+
 ##### Page background
 
 A page can have an optional `background` image that covers the whole screen behind the page items, see
