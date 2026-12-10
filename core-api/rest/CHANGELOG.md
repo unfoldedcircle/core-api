@@ -12,6 +12,8 @@ This section contains unreleased changes which will be part of an upcoming relea
 - `toggle` user interface item type with the `toggle` configuration object (`UserInterfaceItemToggle`: `entity_id`,
   `feature`, `show_name`, `label_position`) in `/activities/{entityId}/ui`, `/remotes/{entityId}/ui` and their page
   operations.
+- `color_wheel` user interface item type with the `color_wheel` configuration object (`UserInterfaceItemColorWheel`:
+  `entity_id`, `show_name`, `label_position`, `update_mode`) in `/activities/{entityId}/ui` and its page operations.
 - Allow dimming the profile page background image.
 
 ---

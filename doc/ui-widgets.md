@@ -23,6 +23,7 @@ web-configurator, or provided as default user interface by a [remote entity](ent
 | slider       | [entity feature](#entity-feature-target) | Slider to read and set a numeric entity feature. See [slider widget](#slider).                            |
 | toggle       | [entity feature](#entity-feature-target) | Switch to read and change a two-state entity feature. See [toggle widget](#toggle).                       |
 | number       | number entity                            | Value of a [number entity](entities/entity_number.md) as slider or stepper. See [number widget](#number). |
+| color_wheel  | light entity                             | Hue and saturation of a [light entity](entities/entity_light.md). See [color wheel widget](#color-wheel). |
 | webview      | web view entity                          | Web page of a [web view entity](entities/entity_webview.md). See [web view widget](#web-view).            |
 
 ## Entity command parameters
@@ -520,6 +521,94 @@ different from the [slider widget](#slider), whose [entity feature target](#enti
   as for the stepper.
 
 The value updates and feedback are the same as for the [slider widget](#value-updates-and-feedback).
+
+## Color wheel
+
+> [!NOTE]
+> The color wheel widget is supported in Remote firmware 2.15.0 and newer.
+
+The color wheel widget shows and sets the color of a [light entity](entities/entity_light.md) with the `color` feature
+in an activity user interface page, like the color wheel of the light's detail screen.
+
+### Configuration
+
+The color wheel widget configuration is set in the `color_wheel` property of the user interface item:
+
+```json
+{
+  "type": "color_wheel",
+  "text": "Ceiling",
+  "color_wheel": {
+    "entity_id": "hass.main.light.living_room",
+    "show_name": false,
+    "label_position": "top",
+    "update_mode": "on_release"
+  },
+  "location": { "x": 0, "y": 0 },
+  "size": { "width": 3, "height": 3 }
+}
+```
+
+| Property       | Type    | Default    | Description                                                                                                                                                    |
+|----------------|---------|------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| entity_id      | string  | required   | Light entity to control. Must be an included entity of the activity and have the `color` feature.                                                              |
+| show_name      | boolean | false      | Show the entity name as widget label instead of the item's `text` field.                                                                                       |
+| label_position | enum    | top        | `top`: the label is shown above the wheel. `bottom`: the label is shown below the wheel.                                                                       |
+| update_mode    | enum    | on_release | `on_release`: the color is sent once when the wheel is released. `live`: colors are sent while dragging, at most every 200 ms, and the final color on release. |
+
+Label rules are the same as for the sensor, select and slider widgets: if the item's `text` field is set, it is used as
+widget label, except if `show_name` is `true`. If no label should be shown, omit `text` and leave `show_name` at
+`false`. The item's `icon` field is not used.
+
+A light has one color, so the widget has no `feature` property. The brightness and the color temperature of a light are
+set with the [slider widget](#slider) features `light.dim` and `light.color_temperature`, the on / off state with the
+[toggle widget](#toggle).
+
+### Size
+
+The widget needs at least 2 x 2 grid fields, the default size of an item is 1 x 1. In a larger item, also one that
+isn't square, the wheel takes the largest circle that fits next to the label and is centered.
+
+### Color
+
+- The wheel shows the hue as the angle and the saturation as the distance from the center: white in the center, full
+  saturation at the rim. The wheel is drawn at full brightness, independent of the brightness of the light.
+- The current color is read from the `hue` (0..360) and `saturation` (0..255) attributes and updated with every
+  `entity_change` event. Without both attributes, no color is marked on the wheel.
+- Picking a color sends the `on` command with the `hue` and `saturation` parameters. The brightness of the light isn't
+  changed. A light that is off is switched on.
+- `update_mode: on_release` is the behavior of the light's detail screen. The remote never sends more than one command
+  per 200 ms in live mode.
+- The value updates and feedback are the same as for the [slider widget](#value-updates-and-feedback).
+- The widget has no physical button control. Map a light command to a button to control the light by key.
+
+### Rules
+
+The Remote checks the following rules when a user interface page is created or updated:
+
+- The `color_wheel` configuration with `entity_id` is required.
+- The light must be an included entity of the activity, like the target of a slider widget.
+- The light must have the `color` feature.
+- Minimum size: 2 × 2 grid fields. The item `size` is required, since the default size of an item is 1 × 1.
+- The widget is not available in the user interface of a remote entity. A color wheel item in the user interface that
+  an integration driver provides for a remote entity is removed.
+
+A rule violation is refused with error code `400` and `code: VALIDATION_ERROR`. The `errors` array contains the invalid
+field and a field error code:
+
+| Field                                | Code          | Description                                                                         |
+|--------------------------------------|---------------|-------------------------------------------------------------------------------------|
+| `items[{pos}].color_wheel`           | REQUIRED      | The `color_wheel` configuration is missing.                                         |
+| `items[{pos}].color_wheel.entity_id` | NOT_FOUND     | The entity is not an available included entity of the activity.                     |
+| `items[{pos}].color_wheel.entity_id` | INVALID       | The entity is not a light, or the light has no `color` feature.                     |
+| `items[{pos}].size`                  | RANGE         | The item is smaller than the minimum size. Parameters `min_width` and `min_height`. |
+| `items[{pos}].type`                  | NOT_SUPPORTED | Color wheel widgets are not supported in the user interface of a remote entity.     |
+
+`{pos}` is the 0-based position of the item in the `items` array of the page.
+
+If the light loses the `color` feature or becomes unavailable after the page was saved, the widget is shown as not
+supported or unavailable and sends nothing. The widget is removed automatically when the light is removed from the
+included entities of the activity.
 
 ## Web view
 
