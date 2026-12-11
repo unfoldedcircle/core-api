@@ -77,6 +77,8 @@ _Changes in the next release_
   (`on_off` of a switch, light, media player, climate or remote entity, `mute` and `shuffle` of a media player), with
   the new toggle-capable features of the entity feature target (`doc/ui-widgets.md`). Also in the remote entity of the
   Integration-API, as power switch of the remote entity itself. Supported in Remote firmware 2.15.0 and newer.
+- Color wheel widget (`color_wheel`) for the activity user interface: shows and sets the hue and saturation of a light
+  with the `color` feature. Supported in Remote firmware 2.15.0 and newer.
 
 ### Changed
 - Core APIs: resetting all settings (`DELETE /cfg`, `reset_configuration`) requires the `admin` scope.

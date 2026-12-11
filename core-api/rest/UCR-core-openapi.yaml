@@ -6,7 +6,7 @@ openapi: 3.1.1
 info:
   title: Remote Two/3 REST Core-API
   summary: REST Core-API for Remote Two/3
-  version: 0.61.0
+  version: 0.61.1
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -15538,6 +15538,9 @@ components:
           size 3 x 3. Not supported in the user interface of a remote entity.
         - `toggle`: show a switch bound to a two-state entity feature specified in the `toggle` configuration object.
           In the user interface of a remote entity the switch is bound to the remote entity itself.
+        - `color_wheel`: show a color wheel for the light specified in the `color_wheel` configuration object.
+          The light must be part of the included entities in the activity. Minimum size 2 x 2. Not supported in the user
+          interface of a remote entity.
       type: string
       enum:
         - icon
@@ -15550,6 +15553,7 @@ components:
         - number
         - webview
         - toggle
+        - color_wheel
     UserInterfaceItemMediaPlayer:
       description: |
         Media player item settings. Only used for item type `media_player`, whose media-player entity is set in the
@@ -15863,6 +15867,57 @@ components:
           feature: mute
           label_position: left
         - {}
+    ColorWheelLabelPosition:
+      description: |
+        Position of the label of a color wheel widget:
+        - `top`: the label is shown above the wheel.
+        - `bottom`: the label is shown below the wheel.
+
+        A client must treat an unknown value like the default value, so that new values can be added later. The Remote
+        rejects unknown values.
+      type: string
+      enum:
+        - top
+        - bottom
+      default: top
+    UserInterfaceItemColorWheel:
+      description: |
+        Color wheel item configuration: the hue and saturation of a light with the `color` feature.
+        The Remote shows the current color from the `hue` and `saturation` attributes of the light and sends the `on`
+        command with the picked `hue` and `saturation`.
+        If the user interface `text` field is set, it is used as a widget label, except if `show_name` is set to true.
+        If no widget label should be shown, omit the item's `text` field and set `show_name` to false.
+
+        Rules, checked when a user interface page is created or updated. A violation is refused with error code `400`
+        and `code: VALIDATION_ERROR`, with the field and field error code in `errors`:
+        - The `color_wheel` configuration is required (`items[{pos}].color_wheel`: `REQUIRED`).
+        - The entity must be an included entity of the activity (`items[{pos}].color_wheel.entity_id`: `NOT_FOUND`).
+        - The entity must be a light with the `color` feature (`items[{pos}].color_wheel.entity_id`: `INVALID`).
+        - The item needs at least 2 x 2 grid fields (`items[{pos}].size`: `RANGE`, parameters `min_width` and
+          `min_height`).
+        - Not supported in the user interface of a remote entity (`items[{pos}].type`: `NOT_SUPPORTED`).
+
+        See [user interface widgets](https://github.com/unfoldedcircle/core-api/blob/main/doc/ui-widgets.md#color-wheel)
+        for more information.
+      type: object
+      properties:
+        entity_id:
+          description: The light entity to control. It must be part of the included entities of the activity.
+          $ref: '#/components/schemas/EntityId'
+        show_name:
+          description: Show the entity name as widget label instead of the user interface item's `text` field.
+          type: boolean
+          default: false
+        label_position:
+          $ref: '#/components/schemas/ColorWheelLabelPosition'
+        update_mode:
+          $ref: '#/components/schemas/SliderUpdateMode'
+      required:
+        - entity_id
+      examples:
+        - entity_id: hass.main.light.living_room
+          label_position: top
+          update_mode: on_release
     GridLocation:
       description: Button placement in the grid with 0-based coordinates.
       type: object
@@ -15890,8 +15945,8 @@ components:
           default: 1
     UserInterfaceItem:
       description: |
-        A user interface item is either an icon, text, sensor value, select box, slider, toggle switch, number entity, web
-        page of a web view entity or media information from a media-player entity.
+        A user interface item is either an icon, text, sensor value, select box, slider, toggle switch, color wheel,
+        number entity, web page of a web view entity or media information from a media-player entity.
         - Icon and text items can be static or linked to a command specified in the `command` field.
         - The command object can only be used for `icon` and `text` items.
         - The `icon` field is used by `icon` items, and as optional label icon by `toggle` items.
@@ -15922,6 +15977,8 @@ components:
           $ref: '#/components/schemas/UserInterfaceItemWebview'
         toggle:
           $ref: '#/components/schemas/UserInterfaceItemToggle'
+        color_wheel:
+          $ref: '#/components/schemas/UserInterfaceItemColorWheel'
         command:
           $ref: '#/components/schemas/EntityCommand'
         location:

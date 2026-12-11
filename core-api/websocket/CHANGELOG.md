@@ -8,12 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This section contains unreleased changes which will be part of an upcoming release. 
 
+---
+
+## 0.54.0
 ### Added
 - `toggle` user interface item type with the `toggle` configuration object (`UserInterfaceItemToggle`: `entity_id`,
   `feature`, `show_name`, `label_position`) in the activity and remote page messages.
+- `color_wheel` user interface item type with the `color_wheel` configuration object (`UserInterfaceItemColorWheel`:
+  `entity_id`, `show_name`, `label_position`, `update_mode`) in the activity page messages.
 - Allow dimming the profile page background image.
-
----
 
 ## 0.53.0
 ### Added
