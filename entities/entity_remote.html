@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-6d45d2de.js";
+            window.path_to_searchindex_js = "../searchindex-1467712a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-2384133e.js"></script>
@@ -527,6 +527,8 @@ freetext command. It is up to the integration driver to verify and validate comm
 <li>A command name may not be any of the defined <code>cmd_id</code> commands: on, off, toggle, send_cmd, send_cmd_sequence</li>
 <li>If no <code>delay</code> parameter is included, the integration driver has to choose an appropriate delay based on the command
 and controlled device.</li>
+<li>Value ranges: <code>repeat</code> 0 to 100, <code>delay</code> and <code>hold</code> 0 to 10000 milliseconds. The Integration-API does not limit
+them, but the Remote does not store or send commands with other values.</li>
 </ul>
 <h4 id="using-commands-for-button-mappings-and-ui-elements"><a class="header" href="#using-commands-for-button-mappings-and-ui-elements">Using commands for button mappings and UI elements</a></h4>
 <p>‼️ Attention: the <code>cmd_id</code> for button mapping and UI item commands is slightly different than the remote-entity

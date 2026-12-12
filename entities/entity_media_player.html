@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-6d45d2de.js";
+            window.path_to_searchindex_js = "../searchindex-1467712a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-2384133e.js"></script>
@@ -561,7 +561,7 @@ empty string will be sent back on later calls and does not mean “no value.”<
 <code>null</code> in the browse response.</p>
 <p>The optional <code>paging</code> object can be used to retrieve a specific page of media items and to limit result size:</p>
 <ul>
-<li><code>limit</code>: Maximum number of items to return per page. Default is 10.</li>
+<li><code>limit</code>: Maximum number of items to return per page: 1 to 100. Default is 10.</li>
 <li><code>page</code>: 1-based page index. Default is 1.</li>
 </ul>
 <p>Integrations may return fewer than <code>limit</code> items on the last page; clients must not assume the number of items equals
@@ -626,7 +626,7 @@ and <a href="#media-content-types">Media Content Types</a> sections.</li>
 <p>The <code>pagination</code> object in the response should contain:</p>
 <ul>
 <li><code>count</code>: Total number of items in the container (not just in the current page). If unknown, this field is not returned.</li>
-<li><code>limit</code>: The effective page size used for this response.</li>
+<li><code>limit</code>: Number of returned items.</li>
 <li><code>page</code>: The 1-based page index used for this response.</li>
 </ul>
 <p>Please refer to the <a href="https://unfoldedcircle.github.io/core-api/integration/">Integration API specification</a> for the exact

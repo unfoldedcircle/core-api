@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-6d45d2de.js";
+            window.path_to_searchindex_js = "../searchindex-1467712a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-2384133e.js"></script>
@@ -364,6 +364,7 @@ means the window is open and <code>off</code> means the window is closed.</p>
 <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
 </thead>
 <tbody>
+<tr><td>custom_label</td><td>text</td><td></td><td>Label of the sensor value in a sensor widget. If not set, the widget shows its own text.</td></tr>
 <tr><td>custom_unit</td><td>text</td><td></td><td>Unit label for a custom sensor if <code>device_class</code> is not specified or to override a default unit.</td></tr>
 <tr><td>native_unit</td><td>text</td><td></td><td>The sensor’s native unit of measurement to perform automatic conversion. Applicable to device classes: <code>temperature</code>.</td></tr>
 <tr><td>decimals</td><td>integer</td><td></td><td>Number of decimal places to show in the UI if the sensor provides the measurement as a number: 0..6. Not applicable to text values and the <code>timestamp</code> and <code>date</code> device classes. If not set, at most 2 decimal places are shown. See <a href="#value-format">value format</a>.</td></tr>

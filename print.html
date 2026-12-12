@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-6d45d2de.js";
+            window.path_to_searchindex_js = "searchindex-1467712a.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-2384133e.js"></script>
@@ -1113,6 +1113,7 @@ web-configurator, or provided as default user interface by a <a href="#user-inte
 <tr><td>slider</td><td><a href="#entity-feature-target">entity feature</a></td><td>Slider to read and set a numeric entity feature. See <a href="#slider">slider widget</a>.</td></tr>
 <tr><td>toggle</td><td><a href="#entity-feature-target">entity feature</a></td><td>Switch to read and change a two-state entity feature. See <a href="#toggle">toggle widget</a>.</td></tr>
 <tr><td>number</td><td>number entity</td><td>Value of a <a href="#number-entity">number entity</a> as slider or stepper. See <a href="#number">number widget</a>.</td></tr>
+<tr><td>color_wheel</td><td>light entity</td><td>Hue and saturation of a <a href="#light-entity">light entity</a>. See <a href="#color-wheel">color wheel widget</a>.</td></tr>
 <tr><td>webview</td><td>web view entity</td><td>Web page of a <a href="#web-view-entity">web view entity</a>. See <a href="#web-view">web view widget</a>.</td></tr>
 </tbody>
 </table>
@@ -1655,6 +1656,93 @@ buttons (up and down for a vertical slider) send the <code>decrement</code> and 
 as for the stepper.</li>
 </ul>
 <p>The value updates and feedback are the same as for the <a href="#value-updates-and-feedback">slider widget</a>.</p>
+<h2 id="color-wheel"><a class="header" href="#color-wheel">Color wheel</a></h2>
+<blockquote class="blockquote-tag blockquote-tag-note">
+<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
+<p>The color wheel widget is supported in Remote firmware 2.15.0 and newer.</p>
+</blockquote>
+<p>The color wheel widget shows and sets the color of a <a href="#light-entity">light entity</a> with the <code>color</code> feature
+in an activity user interface page, like the color wheel of the light’s detail screen.</p>
+<h3 id="configuration-4"><a class="header" href="#configuration-4">Configuration</a></h3>
+<p>The color wheel widget configuration is set in the <code>color_wheel</code> property of the user interface item:</p>
+<pre><code class="language-json">{
+  "type": "color_wheel",
+  "text": "Ceiling",
+  "color_wheel": {
+    "entity_id": "hass.main.light.living_room",
+    "show_name": false,
+    "label_position": "top",
+    "update_mode": "on_release"
+  },
+  "location": { "x": 0, "y": 0 },
+  "size": { "width": 3, "height": 3 }
+}
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td>entity_id</td><td>string</td><td>required</td><td>Light entity to control. Must be an included entity of the activity and have the <code>color</code> feature.</td></tr>
+<tr><td>show_name</td><td>boolean</td><td>false</td><td>Show the entity name as widget label instead of the item’s <code>text</code> field.</td></tr>
+<tr><td>label_position</td><td>enum</td><td>top</td><td><code>top</code>: the label is shown above the wheel. <code>bottom</code>: the label is shown below the wheel.</td></tr>
+<tr><td>update_mode</td><td>enum</td><td>on_release</td><td><code>on_release</code>: the color is sent once when the wheel is released. <code>live</code>: colors are sent while dragging, at most every 200 ms, and the final color on release.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Label rules are the same as for the sensor, select and slider widgets: if the item’s <code>text</code> field is set, it is used as
+widget label, except if <code>show_name</code> is <code>true</code>. If no label should be shown, omit <code>text</code> and leave <code>show_name</code> at
+<code>false</code>. The item’s <code>icon</code> field is not used.</p>
+<p>A light has one color, so the widget has no <code>feature</code> property. The brightness and the color temperature of a light are
+set with the <a href="#slider">slider widget</a> features <code>light.dim</code> and <code>light.color_temperature</code>, the on / off state with the
+<a href="#toggle">toggle widget</a>.</p>
+<h3 id="size"><a class="header" href="#size">Size</a></h3>
+<p>The widget needs at least 2 x 2 grid fields, the default size of an item is 1 x 1. In a larger item, also one that
+isn’t square, the wheel takes the largest circle that fits next to the label and is centered.</p>
+<h3 id="color-1"><a class="header" href="#color-1">Color</a></h3>
+<ul>
+<li>The wheel shows the hue as the angle and the saturation as the distance from the center: white in the center, full
+saturation at the rim. The wheel is drawn at full brightness, independent of the brightness of the light.</li>
+<li>The current color is read from the <code>hue</code> (0..360) and <code>saturation</code> (0..255) attributes and updated with every
+<code>entity_change</code> event. Without both attributes, no color is marked on the wheel.</li>
+<li>Picking a color sends the <code>on</code> command with the <code>hue</code> and <code>saturation</code> parameters. The brightness of the light isn’t
+changed. A light that is off is switched on.</li>
+<li><code>update_mode: on_release</code> is the behavior of the light’s detail screen. The remote never sends more than one command
+per 200 ms in live mode.</li>
+<li>The value updates and feedback are the same as for the <a href="#value-updates-and-feedback">slider widget</a>.</li>
+<li>The widget has no physical button control. Map a light command to a button to control the light by key.</li>
+</ul>
+<h3 id="rules-1"><a class="header" href="#rules-1">Rules</a></h3>
+<p>The Remote checks the following rules when a user interface page is created or updated:</p>
+<ul>
+<li>The <code>color_wheel</code> configuration with <code>entity_id</code> is required.</li>
+<li>The light must be an included entity of the activity, like the target of a slider widget.</li>
+<li>The light must have the <code>color</code> feature.</li>
+<li>Minimum size: 2 × 2 grid fields. The item <code>size</code> is required, since the default size of an item is 1 × 1.</li>
+<li>The widget is not available in the user interface of a remote entity. A color wheel item in the user interface that
+an integration driver provides for a remote entity is removed.</li>
+</ul>
+<p>A rule violation is refused with error code <code>400</code> and <code>code: VALIDATION_ERROR</code>. The <code>errors</code> array contains the invalid
+field and a field error code:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Field</th><th>Code</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>items[{pos}].color_wheel</code></td><td>REQUIRED</td><td>The <code>color_wheel</code> configuration is missing.</td></tr>
+<tr><td><code>items[{pos}].color_wheel.entity_id</code></td><td>NOT_FOUND</td><td>The entity is not an available included entity of the activity.</td></tr>
+<tr><td><code>items[{pos}].color_wheel.entity_id</code></td><td>INVALID</td><td>The entity is not a light, or the light has no <code>color</code> feature.</td></tr>
+<tr><td><code>items[{pos}].size</code></td><td>RANGE</td><td>The item is smaller than the minimum size. Parameters <code>min_width</code> and <code>min_height</code>.</td></tr>
+<tr><td><code>items[{pos}].type</code></td><td>NOT_SUPPORTED</td><td>Color wheel widgets are not supported in the user interface of a remote entity.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>{pos}</code> is the 0-based position of the item in the <code>items</code> array of the page.</p>
+<p>If the light loses the <code>color</code> feature or becomes unavailable after the page was saved, the widget is shown as not
+supported or unavailable and sends nothing. The widget is removed automatically when the light is removed from the
+included entities of the activity.</p>
 <h2 id="web-view"><a class="header" href="#web-view">Web view</a></h2>
 <blockquote class="blockquote-tag blockquote-tag-note">
 <p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
@@ -1662,7 +1750,7 @@ as for the stepper.</li>
 </blockquote>
 <p>The web view widget shows the web page of a <a href="#web-view-entity">web view entity</a> in an activity user interface
 page, e.g. a dashboard next to the media player controls.</p>
-<h3 id="configuration-4"><a class="header" href="#configuration-4">Configuration</a></h3>
+<h3 id="configuration-5"><a class="header" href="#configuration-5">Configuration</a></h3>
 <p>The web view widget configuration is set in the <code>webview</code> property of the user interface item:</p>
 <pre><code class="language-json">{
   "type": "webview",
@@ -1688,7 +1776,7 @@ page, e.g. a dashboard next to the media player controls.</p>
 </table>
 </div>
 <p>The widget has no label: the item’s <code>text</code> field is not used.</p>
-<h3 id="rules-1"><a class="header" href="#rules-1">Rules</a></h3>
+<h3 id="rules-2"><a class="header" href="#rules-2">Rules</a></h3>
 <p>The Remote checks the following rules when a user interface page is created or updated:</p>
 <ul>
 <li>The <code>webview</code> configuration with <code>webview_id</code> is required.</li>
@@ -2397,6 +2485,7 @@ value(s) must be sent.</li>
 <tr><td>on</td><td>-</td><td>Switch on the climate device.</td></tr>
 <tr><td>off</td><td>-</td><td>Switch off the climate device.</td></tr>
 <tr><td>hvac_mode</td><td>hvac_mode</td><td>Set the device to heating, cooling, etc. See <a href="#states-3">state</a>.</td></tr>
+<tr><td></td><td>temperature</td><td>Optional target temperature for <code>HEAT</code> and <code>COOL</code>.</td></tr>
 <tr><td>target_temperature</td><td>temperature</td><td>Change the target temperature</td></tr>
 <tr><td>🚧 target_temperature_range</td><td>temperature_high</td><td></td></tr>
 <tr><td></td><td>temperature_low</td><td></td></tr>
@@ -3395,7 +3484,7 @@ empty string will be sent back on later calls and does not mean “no value.”<
 <code>null</code> in the browse response.</p>
 <p>The optional <code>paging</code> object can be used to retrieve a specific page of media items and to limit result size:</p>
 <ul>
-<li><code>limit</code>: Maximum number of items to return per page. Default is 10.</li>
+<li><code>limit</code>: Maximum number of items to return per page: 1 to 100. Default is 10.</li>
 <li><code>page</code>: 1-based page index. Default is 1.</li>
 </ul>
 <p>Integrations may return fewer than <code>limit</code> items on the last page; clients must not assume the number of items equals
@@ -3460,7 +3549,7 @@ and <a href="#media-content-types">Media Content Types</a> sections.</li>
 <p>The <code>pagination</code> object in the response should contain:</p>
 <ul>
 <li><code>count</code>: Total number of items in the container (not just in the current page). If unknown, this field is not returned.</li>
-<li><code>limit</code>: The effective page size used for this response.</li>
+<li><code>limit</code>: Number of returned items.</li>
 <li><code>page</code>: The 1-based page index used for this response.</li>
 </ul>
 <p>Please refer to the <a href="https://unfoldedcircle.github.io/core-api/integration/">Integration API specification</a> for the exact
@@ -4325,6 +4414,8 @@ freetext command. It is up to the integration driver to verify and validate comm
 <li>A command name may not be any of the defined <code>cmd_id</code> commands: on, off, toggle, send_cmd, send_cmd_sequence</li>
 <li>If no <code>delay</code> parameter is included, the integration driver has to choose an appropriate delay based on the command
 and controlled device.</li>
+<li>Value ranges: <code>repeat</code> 0 to 100, <code>delay</code> and <code>hold</code> 0 to 10000 milliseconds. The Integration-API does not limit
+them, but the Remote does not store or send commands with other values.</li>
 </ul>
 <h4 id="using-commands-for-button-mappings-and-ui-elements"><a class="header" href="#using-commands-for-button-mappings-and-ui-elements">Using commands for button mappings and UI elements</a></h4>
 <p>‼️ Attention: the <code>cmd_id</code> for button mapping and UI item commands is slightly different than the remote-entity
@@ -4724,6 +4815,7 @@ means the window is open and <code>off</code> means the window is closed.</p>
 <tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
 </thead>
 <tbody>
+<tr><td>custom_label</td><td>text</td><td></td><td>Label of the sensor value in a sensor widget. If not set, the widget shows its own text.</td></tr>
 <tr><td>custom_unit</td><td>text</td><td></td><td>Unit label for a custom sensor if <code>device_class</code> is not specified or to override a default unit.</td></tr>
 <tr><td>native_unit</td><td>text</td><td></td><td>The sensor’s native unit of measurement to perform automatic conversion. Applicable to device classes: <code>temperature</code>.</td></tr>
 <tr><td>decimals</td><td>integer</td><td></td><td>Number of decimal places to show in the UI if the sensor provides the measurement as a number: 0..6. Not applicable to text values and the <code>timestamp</code> and <code>date</code> device classes. If not set, at most 2 decimal places are shown. See <a href="#value-format">value format</a>.</td></tr>
