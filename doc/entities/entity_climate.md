@@ -90,6 +90,7 @@ requests within `msg_data.cmd_id`.
 | on                          | -                | Switch on the climate device.                                  |
 | off                         | -                | Switch off the climate device.                                 |
 | hvac_mode                   | hvac_mode        | Set the device to heating, cooling, etc. See [state](#states). |
+|                             | temperature      | Optional target temperature for `HEAT` and `COOL`.             |
 | target_temperature          | temperature      | Change the target temperature                                  |
 | 🚧 target_temperature_range | temperature_high |                                                                |
 |                             | temperature_low  |                                                                |

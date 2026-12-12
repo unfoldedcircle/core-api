@@ -356,6 +356,8 @@ for the full message structure.
 - A command name may not be any of the defined `cmd_id` commands: on, off, toggle, send_cmd, send_cmd_sequence
 - If no `delay` parameter is included, the integration driver has to choose an appropriate delay based on the command
   and controlled device.
+- Value ranges: `repeat` 0 to 100, `delay` and `hold` 0 to 10000 milliseconds. The Integration-API does not limit
+  them, but the Remote does not store or send commands with other values.
 
 #### Using commands for button mappings and UI elements 
 
