@@ -333,7 +333,7 @@ A field is only omitted from a request if it was not present in the response at 
 
 The optional `paging` object can be used to retrieve a specific page of media items and to limit result size:
 
-- `limit`: Maximum number of items to return per page. Default is 10.
+- `limit`: Maximum number of items to return per page: 1 to 100. Default is 10.
 - `page`: 1-based page index. Default is 1.
 
 Integrations may return fewer than `limit` items on the last page; clients must not assume the number of items equals
@@ -388,7 +388,7 @@ Child items may not contain further child items (only one level of nesting is su
 The `pagination` object in the response should contain:
 
 - `count`: Total number of items in the container (not just in the current page). If unknown, this field is not returned.
-- `limit`: The effective page size used for this response.
+- `limit`: Number of returned items.
 - `page`: The 1-based page index used for this response.
 
 Please refer to the [Integration API specification](https://unfoldedcircle.github.io/core-api/integration/) for the exact

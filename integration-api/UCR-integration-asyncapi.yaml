@@ -8,7 +8,7 @@ asyncapi: 2.2.0
 id: 'urn:com:unfoldedcircle:integration'
 info:
   title: Remote Two/3 WebSocket Integration API
-  version: '0.20.0-beta'
+  version: '0.20.1'
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -1852,6 +1852,9 @@ components:
       type: object
       properties:
         name:
+          description: |
+            The English friendly name of the integration driver. If the driver has no English name, the name in
+            another language.
           type: string
         version:
           type: object
@@ -2651,8 +2654,8 @@ components:
               properties:
                 custom_label:
                   description: |
-                    Label for a custom sensor if `device_class` is not specified or to override a default unit.
-                  $ref: '#/components/schemas/languageText'
+                    Label of the sensor value in a sensor widget. If not set, the widget shows its own text.
+                  type: string
                 custom_unit:
                   description: |
                     Unit label for a custom sensor if `device_class` is not specified or to override a default unit.
@@ -4223,6 +4226,7 @@ components:
           format: int32
           default: 10
           minimum: 1
+          maximum: 100
         page:
           description: Current page number. 1-based.
           type: integer

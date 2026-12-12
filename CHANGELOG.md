@@ -81,9 +81,20 @@ _Changes in the next release_
   with the `color` feature. Supported in Remote firmware 2.15.0 and newer.
 
 ### Changed
+- Integration-API version 0.20.1.
 - Core APIs: resetting all settings (`DELETE /cfg`, `reset_configuration`) requires the `admin` scope.
 
 ### Fixed
+- Integration-API: the sensor entity option `custom_label` is a plain text, as the Remote implements it, and is
+  documented in the sensor entity documentation. The AsyncAPI definition wrongly referenced a language text.
+- Integration-API: describe `name` of the driver version (`driverVersion`): the English friendly name of the driver.
+- Remote entity: document the value ranges of the `repeat`, `delay` and `hold` parameters of `send_cmd` and
+  `send_cmd_sequence`.
+- Integration-API media browsing and search: `limit` in the `pagination` of a response is the number of returned items,
+  as in the AsyncAPI definition and the Remote implementation, not the page size. A request asks for at most 100
+  items per page.
+- Climate entity: the `hvac_mode` command has the optional `temperature` parameter of the example in the command
+  table.
 - Core APIs: document how the `limits` of a number parameter and the `items` of a selection parameter in the entity
   command metadata reference the entity the command is configured for.
 - Light entity: the `brightness` parameter of the `on` command is 0..255, not a percentage value.
