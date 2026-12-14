@@ -6,7 +6,7 @@ openapi: 3.1.1
 info:
   title: Remote Two/3 REST Core-API
   summary: REST Core-API for Remote Two/3
-  version: 0.61.1
+  version: 0.62.0
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -17792,6 +17792,8 @@ components:
                   type: array
                   items:
                     type: string
+                    minLength: 1
+                    maxLength: 60
                 button_mapping:
                   $ref: '#/components/schemas/DeviceButtonMappings'
                 user_interface:
@@ -18218,8 +18220,13 @@ components:
         button mapping of an activity. Not every Remote model has all buttons: `RED`, `GREEN`, `YELLOW` and `BLUE` are
         only on the Remote Two, `RECORD`, `STOP` and `MENU` only on the Remote 3.
 
-        The other buttons have a fixed function in the web view and can't be changed: `HOME` always closes the web view
-        and shows the home screen, `POWER` and `VOICE` keep their normal function.
+        `HOME` closes the web view and shows the home screen by default (function `home`). It can have another action,
+        e.g. the `BrowserHome` key for a page which handles HOME itself, but not `pass`. A long press of HOME always
+        closes the web view and shows the home screen, whatever the action of HOME, so a web view can always be left.
+        With another action than the `home` function, a short press of HOME acts when HOME is released: a key is pressed
+        and released then, and a held HOME doesn't repeat.
+
+        `POWER` and `VOICE` have a fixed function in the web view and can't be changed: they keep their normal function.
       type: string
       enum:
         - BACK
@@ -18243,6 +18250,7 @@ components:
         - GREEN
         - YELLOW
         - BLUE
+        - HOME
     WebviewButtonFunction:
       description: |
         Web view function of a physical button:
@@ -18259,6 +18267,8 @@ components:
         - `reload`: reload the page.
         - `stop`: stop loading the page.
         - `close`: close the web view and return to the previous screen.
+        - `home`: close the web view, together with the activity screen or other screen below it, and show the home
+          screen. The default action of HOME.
         - `toggle_navigation`: show or hide the navigation controls, see the `show_navigation` option. The change isn't
           saved to the entity.
         - `focus_next`, `focus_previous`: move the focus to the next or the previous element of the page, like `Tab` and
@@ -18281,6 +18291,7 @@ components:
         - reload
         - stop
         - close
+        - home
         - toggle_navigation
         - focus_next
         - focus_previous
@@ -18312,6 +18323,7 @@ components:
         - BrowserForward
         - BrowserRefresh
         - BrowserStop
+        - BrowserHome
         - Exit
         - AudioVolumeUp
         - AudioVolumeDown
@@ -18380,9 +18392,9 @@ components:
         The buttons only apply to the fullscreen web view. In the web view widget of an activity, the buttons keep the
         button mapping of the activity.
 
-        Only the buttons of the Remote model can be set. A button which the model doesn't have, an unknown button or a button
-        with a fixed function (`HOME`, `POWER`, `VOICE`) is refused with error code `400` (`VALIDATION_ERROR`) with the
-        field `options.buttons.<button>` and the code `INVALID`.
+        Only the buttons of the Remote model can be set. A button which the model doesn't have, an unknown button, a button
+        with a fixed function (`POWER`, `VOICE`) or `pass` for `HOME` is refused with error code `400` (`VALIDATION_ERROR`)
+        with the field `options.buttons.<button>` and the code `INVALID`.
         - In the entity definition of an integration driver, the buttons which the Remote model doesn't have are ignored: a
           driver can use the same definition for all models.
         - A backup of another Remote model only restores the buttons of the Remote model, like the button mappings of
@@ -18434,9 +18446,9 @@ components:
         buttons:
           description: |
             User overrides of single buttons, see `WebviewButtons`. A button with an action sets its override, `null`
-            removes it. A button which the Remote model doesn't have, an unknown button or a button with a fixed function
-            is refused with error code `400` (`VALIDATION_ERROR`) with the field `options.user.buttons.<button>` and the
-            code `INVALID`.
+            removes it. A button which the Remote model doesn't have, an unknown button, a button with a fixed function
+            or `pass` for `HOME` is refused with error code `400` (`VALIDATION_ERROR`) with the field
+            `options.user.buttons.<button>` and the code `INVALID`.
           type:
             - object
             - 'null'
@@ -19422,12 +19434,14 @@ components:
             | `DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT`, `DPAD_RIGHT`    | key `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight` |
             | `DPAD_MIDDLE`                                        | key `Enter`                                         |
             | `BACK`                                               | function `close`                                    |
+            | `HOME`                                               | function `home`                                     |
             | `VOLUME_UP`, `VOLUME_DOWN`                           | function `zoom_in`, `zoom_out`                      |
             | `CHANNEL_UP`, `CHANNEL_DOWN`                         | function `page_up`, `page_down`                     |
             | `MENU`                                               | key `ContextMenu`                                   |
             | All other buttons                                    | `pass`                                              |
 
-            `HOME`, `POWER` and `VOICE` have a fixed function and are not part of the settings, see `WebviewButton`.
+            `POWER` and `VOICE` have a fixed function and are not part of the settings. A long press of `HOME` always
+            closes the web view, whatever the action of `HOME`, see `WebviewButton`.
 
             A backup of another Remote model only restores the buttons of the Remote model, like the button mappings of
             activities: the buttons which the model doesn't have are removed.
@@ -20061,8 +20075,8 @@ components:
             `CfgWebview`.
 
             Only the buttons of the Remote model can be changed. A button which the model doesn't have, e.g. `MENU` on a
-            Remote Two, an unknown button or a button with a fixed function (`HOME`, `POWER`, `VOICE`) is refused with
-            error code `400` (`VALIDATION_ERROR`) with the field `buttons.<button>` and the code `INVALID`.
+            Remote Two, an unknown button, a button with a fixed function (`POWER`, `VOICE`) or `pass` for `HOME` is
+            refused with error code `400` (`VALIDATION_ERROR`) with the field `buttons.<button>` and the code `INVALID`.
           type: object
           propertyNames:
             $ref: '#/components/schemas/WebviewButton'

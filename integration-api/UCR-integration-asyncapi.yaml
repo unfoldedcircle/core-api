@@ -8,7 +8,7 @@ asyncapi: 2.2.0
 id: 'urn:com:unfoldedcircle:integration'
 info:
   title: Remote Two/3 WebSocket Integration API
-  version: '0.20.1'
+  version: '0.21.0'
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -2965,9 +2965,15 @@ components:
 
         Buttons: `BACK`, `DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT`, `DPAD_RIGHT`, `DPAD_MIDDLE`, `VOLUME_UP`, `VOLUME_DOWN`,
         `CHANNEL_UP`, `CHANNEL_DOWN`, `MUTE`, `PREV`, `PLAY`, `NEXT`, `STOP`, `RECORD`, `MENU`, `RED`, `GREEN`,
-        `YELLOW` and `BLUE`. Not every Remote model has all buttons: the buttons which the Remote model doesn't have are
-        ignored, so the same definition can be used for all models. `HOME`, `POWER` and `VOICE` have a fixed function:
-        a web view entity with one of them, or with an unknown button, is refused.
+        `YELLOW`, `BLUE` and `HOME`. Not every Remote model has all buttons: the buttons which the Remote model doesn't
+        have are ignored, so the same definition can be used for all models. `POWER` and `VOICE` have a fixed function:
+        a web view entity with one of them, with an unknown button or with `pass` for `HOME`, is refused.
+
+        `HOME` closes the web view and shows the home screen by default (function `home`), e.g. the `BrowserHome` key
+        sends it to a page which handles HOME itself. A long press of HOME always closes the web view and shows the home
+        screen, whatever the action of HOME. With another action than `home`, a short press of HOME acts when HOME is
+        released, and a held HOME doesn't repeat. Supported in Remote firmware 2.15.0 and newer: an older Remote ignores a
+        web view entity with `HOME`, the `home` function or the `BrowserHome` key.
 
         The buttons only apply to the fullscreen web view, not to the web view widget of an activity.
       type: object
@@ -2995,6 +3001,7 @@ components:
           - GREEN
           - YELLOW
           - BLUE
+          - HOME
       additionalProperties:
         $ref: '#/components/schemas/webviewButtonAction'
 
@@ -3039,6 +3046,7 @@ components:
             - reload
             - stop
             - close
+            - home
             - toggle_navigation
             - focus_next
             - focus_previous
@@ -3063,6 +3071,7 @@ components:
             - BrowserForward
             - BrowserRefresh
             - BrowserStop
+            - BrowserHome
             - Exit
             - AudioVolumeUp
             - AudioVolumeDown
