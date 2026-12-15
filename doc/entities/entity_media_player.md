@@ -175,6 +175,9 @@ The attribute has a different clock on each side of the Remote:
 | Integration-API | The host the driver is running on | Optional                                       |
 | Core-API        | The Remote                        | Always, when the entity has a `media_position` |
 
+This applies to configured entities. The list of a driver's available entities returns the attributes as the driver
+sent them.
+
 The Remote converts the value: the timestamp of a driver running on the Remote is kept, the timestamp of an external
 driver is converted with the clock difference the Remote learns from that driver's `entity_change` events, and a
 position without a timestamp gets the time of its arrival. A timestamp which is not a date-time, or which lies after
