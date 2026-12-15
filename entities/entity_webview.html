@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-1467712a.js";
+            window.path_to_searchindex_js = "../searchindex-995db0e7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-2384133e.js"></script>
@@ -554,19 +554,24 @@ the activity for VOLUME up and down.</p>
 <tr><th>Buttons</th><th>Remote model</th></tr>
 </thead>
 <tbody>
-<tr><td><code>BACK</code>, <code>DPAD_UP</code>, <code>DPAD_DOWN</code>, <code>DPAD_LEFT</code>, <code>DPAD_RIGHT</code>, <code>DPAD_MIDDLE</code>, <code>VOLUME_UP</code>, <code>VOLUME_DOWN</code>, <code>CHANNEL_UP</code>, <code>CHANNEL_DOWN</code>, <code>MUTE</code>, <code>PREV</code>, <code>PLAY</code>, <code>NEXT</code></td><td>All</td></tr>
+<tr><td><code>BACK</code>, <code>HOME</code>, <code>DPAD_UP</code>, <code>DPAD_DOWN</code>, <code>DPAD_LEFT</code>, <code>DPAD_RIGHT</code>, <code>DPAD_MIDDLE</code>, <code>VOLUME_UP</code>, <code>VOLUME_DOWN</code>, <code>CHANNEL_UP</code>, <code>CHANNEL_DOWN</code>, <code>MUTE</code>, <code>PREV</code>, <code>PLAY</code>, <code>NEXT</code></td><td>All</td></tr>
 <tr><td><code>STOP</code>, <code>RECORD</code>, <code>MENU</code></td><td>Remote 3</td></tr>
 <tr><td><code>RED</code>, <code>GREEN</code>, <code>YELLOW</code>, <code>BLUE</code></td><td>Remote Two</td></tr>
 </tbody>
 </table>
 </div>
 <ul>
-<li><code>HOME</code>, <code>POWER</code> and <code>VOICE</code> have a fixed function and can’t be changed: HOME always closes the web view, together
-with the activity or other screen it was opened on top of, and returns to the current profile page. POWER and VOICE
-keep their normal function.</li>
+<li><code>HOME</code> closes the web view by default, together with the activity or other screen it was opened on top of, and
+returns to the current profile page (function <code>home</code>). A page which handles HOME itself can give it another action,
+e.g. the key <code>BrowserHome</code>. <code>pass</code> isn’t allowed for HOME.</li>
+<li>A long press of HOME always closes the web view and returns to the current profile page, whatever the action of
+HOME: a web view can always be left. With another action than the <code>home</code> function, a short press of HOME acts when
+HOME is released: a key is pressed and released then, and a held HOME doesn’t repeat. HOME can be changed in Remote
+firmware 2.15.0 and newer.</li>
+<li><code>POWER</code> and <code>VOICE</code> have a fixed function and can’t be changed: they keep their normal function.</li>
 <li>Only the buttons of the Remote model can be set, like in the button mapping of an activity. A button which the model
-doesn’t have, e.g. <code>MENU</code> on a Remote Two, a button with a fixed function or an unknown button is refused with error
-code <code>400</code> (<code>VALIDATION_ERROR</code>) with the field <code>options.buttons.&lt;button&gt;</code> and the code <code>INVALID</code>.</li>
+doesn’t have, e.g. <code>MENU</code> on a Remote Two, a button with a fixed function, <code>pass</code> for <code>HOME</code> or an unknown button is
+refused with error code <code>400</code> (<code>VALIDATION_ERROR</code>) with the field <code>options.buttons.&lt;button&gt;</code> and the code <code>INVALID</code>.</li>
 <li>In the entity definition of an integration driver, the buttons which the Remote model doesn’t have are ignored: a
 driver can use the same definition for all models.</li>
 <li>A backup of another Remote model only restores the buttons of the Remote model, like the button mappings of
@@ -606,6 +611,7 @@ and not allowed otherwise.</p>
 <tr><td>reload</td><td>Reload the page.</td></tr>
 <tr><td>stop</td><td>Stop loading the page.</td></tr>
 <tr><td>close</td><td>Close the web view and return to the previous screen.</td></tr>
+<tr><td>home</td><td>Close the web view, together with the activity screen or other screen below it, and return to the current profile page. The default action of HOME.</td></tr>
 <tr><td>toggle_navigation</td><td>Show or hide the navigation controls, see <code>show_navigation</code>. The change isn’t saved to the entity.</td></tr>
 <tr><td>focus_next, focus_previous</td><td>Move the focus to the next or the previous element of the page, like <code>Tab</code> and <code>Shift+Tab</code> on a keyboard.</td></tr>
 <tr><td>none</td><td>The button does nothing.</td></tr>
@@ -614,7 +620,7 @@ and not allowed otherwise.</p>
 </div>
 <p>Keys: the <code>KeyboardEvent.key</code> values of the <a href="https://www.w3.org/TR/uievents-key/">UI Events key values</a> <code>ArrowUp</code>,
 <code>ArrowDown</code>, <code>ArrowLeft</code>, <code>ArrowRight</code>, <code>Enter</code>, <code>Escape</code>, <code>Backspace</code>, <code>Tab</code>, <code>PageUp</code>, <code>PageDown</code>, <code>Home</code>, <code>End</code>,
-<code>ContextMenu</code>, <code>BrowserBack</code>, <code>BrowserForward</code>, <code>BrowserRefresh</code>, <code>BrowserStop</code>, <code>Exit</code>, <code>AudioVolumeUp</code>,
+<code>ContextMenu</code>, <code>BrowserBack</code>, <code>BrowserForward</code>, <code>BrowserRefresh</code>, <code>BrowserStop</code>, <code>BrowserHome</code>, <code>Exit</code>, <code>AudioVolumeUp</code>,
 <code>AudioVolumeDown</code>, <code>AudioVolumeMute</code>, <code>ChannelUp</code>, <code>ChannelDown</code>, <code>MediaPlayPause</code>, <code>MediaPlay</code>, <code>MediaPause</code>,
 <code>MediaStop</code>, <code>MediaRecord</code>, <code>MediaRewind</code>, <code>MediaFastForward</code>, <code>MediaTrackPrevious</code>, <code>MediaTrackNext</code>, <code>ColorF0Red</code>,
 <code>ColorF1Green</code>, <code>ColorF2Yellow</code> and <code>ColorF3Blue</code>.</p>
@@ -647,6 +653,7 @@ otherwise <code>Unidentified</code>: for <code>Exit</code>, <code>ChannelUp</cod
 <tr><td><code>DPAD_UP</code>, <code>DPAD_DOWN</code>, <code>DPAD_LEFT</code>, <code>DPAD_RIGHT</code></td><td>key <code>ArrowUp</code>, <code>ArrowDown</code>, <code>ArrowLeft</code>, <code>ArrowRight</code></td></tr>
 <tr><td><code>DPAD_MIDDLE</code></td><td>key <code>Enter</code></td></tr>
 <tr><td><code>BACK</code></td><td>function <code>close</code></td></tr>
+<tr><td><code>HOME</code></td><td>function <code>home</code></td></tr>
 <tr><td><code>VOLUME_UP</code>, <code>VOLUME_DOWN</code></td><td>function <code>zoom_in</code>, <code>zoom_out</code></td></tr>
 <tr><td><code>CHANNEL_UP</code>, <code>CHANNEL_DOWN</code></td><td>function <code>page_up</code>, <code>page_down</code></td></tr>
 <tr><td><code>MENU</code></td><td>key <code>ContextMenu</code></td></tr>
@@ -727,8 +734,8 @@ driver. Any other option in <code>options.user</code> is refused with error code
 <li><code>null</code> removes an override: the option of the integration driver applies again.</li>
 <li><code>buttons</code> is merged button by button: an override of a button replaces the action of the driver for this button,
 <code>null</code> removes the override. <code>null</code> instead of the object removes all button overrides. A button which the Remote
-model doesn’t have, a button with a fixed function or an unknown button is refused with error code <code>400</code> with the
-field <code>options.user.buttons.&lt;button&gt;</code>.</li>
+model doesn’t have, a button with a fixed function, <code>pass</code> for <code>HOME</code> or an unknown button is refused with error code
+<code>400</code> with the field <code>options.user.buttons.&lt;button&gt;</code>.</li>
 <li>A user-defined web view has no user overrides: its options are changed directly. An option in <code>options.user</code> is
 refused with error code <code>400</code>.</li>
 </ul>
@@ -779,8 +786,8 @@ can change single buttons with its <code>buttons</code> option.</p>
 <li>A change is merged button by button: a button which is not in the request keeps its action, an action replaces the
 action of the button, <code>null</code> resets the button to its default action.</li>
 <li>Only the buttons of the Remote model can be changed. A button which the model doesn’t have, e.g. <code>MENU</code> on a Remote
-Two, a button with a fixed function (<code>HOME</code>, <code>POWER</code>, <code>VOICE</code>) or an unknown button is refused with error code <code>400</code>
-(<code>VALIDATION_ERROR</code>) with the field <code>buttons.&lt;button&gt;</code> and the code <code>INVALID</code>.</li>
+Two, a button with a fixed function (<code>POWER</code>, <code>VOICE</code>), <code>pass</code> for <code>HOME</code> or an unknown button is refused with error
+code <code>400</code> (<code>VALIDATION_ERROR</code>) with the field <code>buttons.&lt;button&gt;</code> and the code <code>INVALID</code>.</li>
 <li>A backup of another Remote model only restores the buttons of the Remote model, like the button mappings of
 activities: the buttons which the model doesn’t have are removed.</li>
 </ul>
@@ -916,7 +923,7 @@ web view.</li>
 <li>Button handling, also on top of an activity screen:
 <ul>
 <li>HOME closes the web view, together with the activity screen or other screen below it, and returns to the current
-profile page.</li>
+profile page, unless HOME has another action. A long press of HOME always does.</li>
 <li>POWER and VOICE keep their normal function.</li>
 <li>All other buttons have the action of the <a href="#buttons">buttons</a> option of the web view and the
 <a href="#button-settings">global button settings</a>. By default, BACK closes the web view, the D-pad sends the arrow keys
@@ -1374,7 +1381,7 @@ can be configured again from its integration.</li>
 user-defined web view.</p>
 <ul>
 <li>A web view entity with invalid options, e.g. an invalid <code>url</code>, <code>basic</code> authentication without <code>username</code>, a cookie
-without <code>value</code>, or a button with a fixed function or an unknown button, is ignored: it isn’t offered as an available
+without <code>value</code>, a button with a fixed function, <code>pass</code> for <code>HOME</code> or an unknown button, is ignored: it isn’t offered as an available
 entity, and an <code>entity_available</code> event with it doesn’t change the configured web view.</li>
 <li>Unknown options are removed.</li>
 <li>The buttons which the Remote model doesn’t have are removed, see <a href="#buttons">buttons</a>.</li>

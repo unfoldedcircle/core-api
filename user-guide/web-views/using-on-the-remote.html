@@ -35,7 +35,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-1467712a.js";
+            window.path_to_searchindex_js = "../../searchindex-995db0e7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-2384133e.js"></script>
@@ -187,7 +187,7 @@
 </ul>
 <p>To add a web view to a page on the Remote, use the entity list and its <strong>Web view</strong> filter.</p>
 <p><img src="images/remote-06-entity-filter.png" alt="The entity type filter with Web view"></p>
-<p>Press <strong>BACK</strong> to close the full-screen web view and return to the previous screen. <strong>HOME</strong> closes it and shows the home screen.</p>
+<p>Press <strong>BACK</strong> to close the full-screen web view and return to the previous screen. <strong>HOME</strong> closes it and shows the home screen. If a web view sends HOME to its page, press and hold <strong>HOME</strong> to close it.</p>
 <blockquote class="blockquote-tag blockquote-tag-note">
 <p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p>
 <p>Only one web page is shown at a time. While a web view is open in full screen, an activity widget unloads its page and loads it again afterwards.</p>
@@ -228,7 +228,7 @@
 <tr><td>VOLUME + / −</td><td>Zoom in / out</td></tr>
 <tr><td>CHANNEL up / down</td><td>Scroll up / down one screen</td></tr>
 <tr><td>MENU (Remote 3)</td><td>Sends the menu key to the page</td></tr>
-<tr><td>HOME</td><td>Closes the web view and shows the home screen (can’t be changed)</td></tr>
+<tr><td>HOME</td><td>Closes the web view and shows the home screen. Press and hold HOME to always close it, also when HOME is sent to the page</td></tr>
 <tr><td>POWER, voice button</td><td>Keep their normal function (can’t be changed)</td></tr>
 <tr><td>All other buttons</td><td>Keep their normal function, for example the button mapping of the activity</td></tr>
 </tbody>
@@ -319,7 +319,7 @@
 </ul>
 <h3 id="a-button-does-nothing"><a class="header" href="#a-button-does-nothing">A button does nothing</a></h3>
 <ul>
-<li><strong>HOME</strong>, <strong>POWER</strong> and the voice button have fixed functions.</li>
+<li><strong>POWER</strong> and the voice button have fixed functions. Holding <strong>HOME</strong> always closes the web view.</li>
 <li>Check the web view’s <strong>Button mapping</strong> tab and <strong>Settings</strong> &gt; <strong>Web view</strong> &gt; <strong>Buttons</strong>. A button set to <strong>Nothing</strong> does nothing, and a key sent to the page only works if the page handles it.</li>
 <li>In an activity widget, the buttons use the activity’s button mapping.</li>
 <li>The zoom buttons do nothing while the keyboard or a dialog is open.</li>
