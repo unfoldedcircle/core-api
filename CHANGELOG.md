@@ -47,6 +47,9 @@ _Changes in the next release_
 - Sensor entity: new device classes `timestamp`, `date` and `duration` for date, time and time span values, which are
   formatted by the UI.
 - Media browsing and searching ([feature-and-bug-tracker#70](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/70)).
+- Media-player entity: speaker groups for synchronous playback, following the Home Assistant media player. New
+  `grouping` feature, `group_members` and `group_candidates` attributes, `join` and `unjoin` commands. Group members
+  do not have to be configured on the Remote. See [speaker groups](doc/entities/entity_media_player.md#speaker-groups).
 - Asynchronous backup export and restore jobs.
 - Custom integrations support in backup export and restore operations.
 - [Web View Entity](doc/entities/entity_webview.md) support (`webview`) to show a web page on the Remote, provided by

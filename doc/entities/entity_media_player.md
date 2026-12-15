@@ -18,6 +18,11 @@
     * [Example](#example)
   * [Media Playback](#media-playback)
     * [Media Play Action](#media-play-action)
+  * [Speaker Groups](#speaker-groups)
+    * [Group Attributes](#group-attributes)
+    * [Group Commands](#group-commands)
+    * [Players Which Are Not Configured](#players-which-are-not-configured)
+    * [Group Examples](#group-examples)
   * [Events](#events)
     * [Media Content Types](#media-content-types)
     * [Media Classes](#media-classes)
@@ -96,6 +101,7 @@ of the media-player UI on the Remote Two.
 | search_media            | ❌ | ✅ | The player supports searching for media items.                                  |
 | search_media_classes    | ✅ | ❌ | The player provides a list of media classes as filter for searches.             |
 | 🚧 search_media_filters | ✅ | ❌ | The player provides a list of input filters to limit searches.                  |
+| 🚧 grouping             | ✅ | ✅ | The player can be grouped with other players for synchronous playback.          |
 
 - R: readable 
   - ✅ Feature has a readable attribute to retrieve the current or available values.
@@ -157,6 +163,8 @@ Multiple features can act on the same attribute.
 | play_media_action         | play_media_action          | list    | [Media Play Action](#media-play-action) | Supported media play actions.                                                                  |
 | search_media_classes      | search_media_classes       | list    | [Media Classes](#media-classes)         | List of media classes to use as a filter for `search_media`. Custom classes should be avoided. |
 | 🚧 search_media_filters   | search_media_filters       | list    |                                         |                                                                                                |
+| 🚧 group_members          | grouping                   | list    | [Group members](#group-attributes)      | Players grouped with this one for synchronous playback, including this player.                 |
+| 🚧 group_candidates       | grouping                   | list    | [Group members](#group-attributes)      | Players this one can be grouped with, without this player.                                     |
 
 ### States
 
@@ -266,6 +274,9 @@ requests in `msg_data.cmd_id`.
 | play_media        | media_id, media_type | Play or enqueue a media item.                                                                                                                          |
 |                   | action               | Optional `MediaPlayAction` enum if feature `play_media_action` is supported. Play now, next or enqueue.                                                |
 | clear_playlist    | -                    | Removes all items from the playback queue. Current playback behaviour is integration-dependent (keep playing the current item or clearing everything). |
+| 🚧 join           | group_members        | Group the given players with this player. This player plays, the others follow it. See [speaker groups](#speaker-groups).                              |
+| 🚧 unjoin         | -                    | Remove this player from its group.                                                                                                                     |
+|                   | group_members        | Optional: remove the given players from the group of this player instead.                                                                              |
 
 ### Simple Commands
 
@@ -647,6 +658,174 @@ Supported actions must be specified in the `play_media_action` attribute by the 
 Integrations may support additional actions that are not defined in the `MediaPlayAction` enum, for example, a 
 "radio mode." Please note that custom actions might not be exposed in the UI.
 
+### Speaker Groups
+
+🚧 This is a development feature and subject to change. There is no UI support yet.
+
+A media player with the `grouping` feature can be grouped with other players for synchronous playback, as multi-room
+audio systems offer. The model follows the Home Assistant media player entity:
+
+| Home Assistant                              | Media-player entity                        |
+|:--------------------------------------------|:-------------------------------------------|
+| `MediaPlayerEntityFeature.GROUPING`         | `grouping` feature                         |
+| `group_members` state attribute             | `group_members` attribute                  |
+| `media_player.join` with `group_members`    | `join` command with `group_members`        |
+| `media_player.unjoin`                       | `unjoin` command                           |
+
+Additions to the Home Assistant model: the items of the group attributes have a name, the `group_candidates` attribute
+tells which players can be grouped, and `unjoin` accepts a list of players.
+
+#### Group Attributes
+
+`group_members` and `group_candidates` are lists of `GroupMember` objects:
+
+| Field     | Type   | Description                                                                                   |
+|:----------|:-------|:----------------------------------------------------------------------------------------------|
+| entity_id | string | Entity identifier of the player.                                                              |
+| name      | string | Optional fallback name, 1 to 64 characters. See [below](#players-which-are-not-configured).   |
+
+`group_members`, the current group:
+
+- The list contains all players of the group, **including the entity itself**. If the system has a group leader, the
+  leader is the first item.
+- A player which is not grouped reports an empty list. A list with only the entity itself means the same.
+- Every member of a group reports the same list.
+- The attribute is kept while the player is `OFF`, `STANDBY` or `UNAVAILABLE`.
+- When a group changes, the integration driver must send an `entity_change` event for every affected entity which
+  the Remote subscribed to: the players which joined, the players which left, and the remaining members.
+
+`group_candidates`, the players the entity can be grouped with:
+
+- The list contains every player the entity can be grouped with, **without the entity itself and including the
+  current members**.
+- The integration driver decides which players fit together, for example the players of the same system or
+  household. A client offers exactly this list to the user.
+- The integration driver sends the attribute again when a player appears, disappears or is renamed.
+
+The Remote keeps at most 32 group members, 64 group candidates and 64 characters of a name. Longer lists and names are
+cut. These limits may change.
+
+#### Group Commands
+
+`join` adds players to the group of the player the command is sent to:
+
+- `group_members`: required, a list of 1 to 32 entity identifiers.
+- The player the command is sent to keeps its playback, the given players follow it.
+- The command **adds** players: members which are already in the group stay, and joining a member again is harmless.
+  A player is removed with `unjoin`.
+- A given player which is in another group leaves that group first.
+- If a player cannot be grouped, the integration driver answers with an error and reports the resulting groups with
+  `entity_change` events.
+
+`unjoin` removes players from a group:
+
+- Without a parameter, the player the command is sent to leaves its group.
+- With `group_members`, a list of 1 to 32 entity identifiers, the given players are removed from the group of the
+  player the command is sent to. A given player which is not a member of that group is ignored.
+- For a player which is not grouped, the command succeeds without an effect.
+- When the group leader leaves, the result depends on the device: the group is dissolved, or another player takes
+  over. The integration driver reports the result with `entity_change` events.
+
+To set a group to an exact set of players, a client sends `join` with the players to add and `unjoin` with the players
+to remove.
+
+#### Players Which Are Not Configured
+
+A group member or candidate may be any media player the integration driver offers as an available entity. It does not
+have to be configured on the Remote. Only the player a command is sent to has to be configured.
+
+- The integration driver sets `name` for every player it has a name for.
+- The `name` is a fallback: for a configured entity the Remote always shows the name of the entity, which the user
+  can change on the Remote. For a player which is not configured, the Remote shows `name` with a hint.
+- The integration driver must accept the identifier of every player it offers in `join` and `unjoin`, and answers
+  with `404` for a player it does not know.
+- A player which is not configured can be added to and removed from the group of a configured player. Its volume and
+  its other commands are not available on the Remote.
+
+Entity identifiers:
+
+- In the Integration-API, all identifiers are the entity identifiers of the integration driver.
+- In the Core-APIs, they are Core-API entity identifiers. The Remote converts them in both directions. An identifier
+  of a player which is not configured has the same form but does not resolve to an entity.
+- Players of different integrations cannot be grouped.
+
+#### Group Examples
+
+Group the kitchen and bedroom players with the living room player:
+
+```json
+{
+  "kind": "req",
+  "id": 126,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media_player.living_room",
+    "cmd_id": "join",
+    "params": {
+      "group_members": ["media_player.kitchen", "media_player.bedroom"]
+    }
+  }
+}
+```
+
+Remove the bedroom player from the group of the living room player:
+
+```json
+{
+  "kind": "req",
+  "id": 127,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media_player.living_room",
+    "cmd_id": "unjoin",
+    "params": {
+      "group_members": ["media_player.bedroom"]
+    }
+  }
+}
+```
+
+The kitchen player leaves its group:
+
+```json
+{
+  "kind": "req",
+  "id": 128,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media_player.kitchen",
+    "cmd_id": "unjoin"
+  }
+}
+```
+
+Group change event of the living room player:
+
+```json
+{
+  "kind": "event",
+  "msg": "entity_change",
+  "cat": "ENTITY",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media_player.living_room",
+    "attributes": {
+      "group_members": [
+        { "entity_id": "media_player.living_room", "name": "Living room" },
+        { "entity_id": "media_player.kitchen", "name": "Kitchen" }
+      ],
+      "group_candidates": [
+        { "entity_id": "media_player.kitchen", "name": "Kitchen" },
+        { "entity_id": "media_player.bedroom", "name": "Bedroom" }
+      ]
+    }
+  }
+}
+```
+
 ### Events
 
 The `entity_change` event must be emitted by the integration driver if the state or an attribute of the media player
@@ -676,6 +855,8 @@ The following attributes are supported:
 | source_list            | List of available media sources or inputs.                                                                                                                                                           |
 | sound_mode             | Selected sound mode.                                                                                                                                                                                 |
 | sound_mode_list        | Available sound modes.                                                                                                                                                                               |
+| group_members          | Players grouped with this one. See [speaker groups](#speaker-groups).                                                                                                                                |
+| group_candidates       | Players this one can be grouped with.                                                                                                                                                                |
 
 At least one attribute must be specified in the `entity_change` message. If the entity `state` and another attribute
 changed at the same time, for example if a new track starts playing, they may both be included in the same message.
@@ -935,3 +1116,4 @@ Specify a sound mode value contained in the `sound_mode_list` attribute array.
 
 - Define album art image limits
 - Playlist handling
+- Speaker groups: group volume
