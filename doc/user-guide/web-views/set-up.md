@@ -118,7 +118,7 @@ For each button, choose:
 - **Web view functions:** zoom, scroll, back, forward and reload.
 - **Page keys:** arrow, media and color keys for the page itself.
 
-HOME, POWER and the voice button can't be changed. The button mapping only applies to the full-screen web view. In an activity widget, the buttons keep the activity's button mapping.
+POWER and the voice button can't be changed. HOME can send a key to a page which handles it itself, but pressing and holding HOME always closes the web view and shows the home screen. The button mapping only applies to the full-screen web view. In an activity widget, the buttons keep the activity's button mapping.
 
 The default functions of the buttons are listed in [Using web views on the Remote](using-on-the-remote.md).
 

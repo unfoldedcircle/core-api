@@ -14,7 +14,7 @@ To add a web view to a page on the Remote, use the entity list and its **Web vie
 
 ![The entity type filter with Web view](images/remote-06-entity-filter.png)
 
-Press **BACK** to close the full-screen web view and return to the previous screen. **HOME** closes it and shows the home screen.
+Press **BACK** to close the full-screen web view and return to the previous screen. **HOME** closes it and shows the home screen. If a web view sends HOME to its page, press and hold **HOME** to close it.
 
 > [!NOTE]
 > Only one web page is shown at a time. While a web view is open in full screen, an activity widget unloads its page and loads it again afterwards.
@@ -61,7 +61,7 @@ In the full-screen web view, the buttons have these functions by default:
 | VOLUME + / − | Zoom in / out |
 | CHANNEL up / down | Scroll up / down one screen |
 | MENU (Remote 3) | Sends the menu key to the page |
-| HOME | Closes the web view and shows the home screen (can't be changed) |
+| HOME | Closes the web view and shows the home screen. Press and hold HOME to always close it, also when HOME is sent to the page |
 | POWER, voice button | Keep their normal function (can't be changed) |
 | All other buttons | Keep their normal function, for example the button mapping of the activity |
 
@@ -149,7 +149,7 @@ The web view shows **The page could not be loaded**. Below it, the Remote says w
 
 ### A button does nothing
 
-- **HOME**, **POWER** and the voice button have fixed functions.
+- **POWER** and the voice button have fixed functions. Holding **HOME** always closes the web view.
 - Check the web view's **Button mapping** tab and **Settings** > **Web view** > **Buttons**. A button set to **Nothing** does nothing, and a key sent to the page only works if the page handles it.
 - In an activity widget, the buttons use the activity's button mapping.
 - The zoom buttons do nothing while the keyboard or a dialog is open.

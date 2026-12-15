@@ -317,16 +317,21 @@ The key is the identifier of the physical button, the same as in the button mapp
 
 | Buttons                                                                                                                                  | Remote model |
 |------------------------------------------------------------------------------------------------------------------------------------------|--------------|
-| `BACK`, `DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT`, `DPAD_RIGHT`, `DPAD_MIDDLE`, `VOLUME_UP`, `VOLUME_DOWN`, `CHANNEL_UP`, `CHANNEL_DOWN`, `MUTE`, `PREV`, `PLAY`, `NEXT` | All          |
+| `BACK`, `HOME`, `DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT`, `DPAD_RIGHT`, `DPAD_MIDDLE`, `VOLUME_UP`, `VOLUME_DOWN`, `CHANNEL_UP`, `CHANNEL_DOWN`, `MUTE`, `PREV`, `PLAY`, `NEXT` | All          |
 | `STOP`, `RECORD`, `MENU`                                                                                                                 | Remote 3     |
 | `RED`, `GREEN`, `YELLOW`, `BLUE`                                                                                                         | Remote Two   |
 
-- `HOME`, `POWER` and `VOICE` have a fixed function and can't be changed: HOME always closes the web view, together
-  with the activity or other screen it was opened on top of, and returns to the current profile page. POWER and VOICE
-  keep their normal function.
+- `HOME` closes the web view by default, together with the activity or other screen it was opened on top of, and
+  returns to the current profile page (function `home`). A page which handles HOME itself can give it another action,
+  e.g. the key `BrowserHome`. `pass` isn't allowed for HOME.
+- A long press of HOME always closes the web view and returns to the current profile page, whatever the action of
+  HOME: a web view can always be left. With another action than the `home` function, a short press of HOME acts when
+  HOME is released: a key is pressed and released then, and a held HOME doesn't repeat. HOME can be changed in Remote
+  firmware 2.15.0 and newer.
+- `POWER` and `VOICE` have a fixed function and can't be changed: they keep their normal function.
 - Only the buttons of the Remote model can be set, like in the button mapping of an activity. A button which the model
-  doesn't have, e.g. `MENU` on a Remote Two, a button with a fixed function or an unknown button is refused with error
-  code `400` (`VALIDATION_ERROR`) with the field `options.buttons.<button>` and the code `INVALID`.
+  doesn't have, e.g. `MENU` on a Remote Two, a button with a fixed function, `pass` for `HOME` or an unknown button is
+  refused with error code `400` (`VALIDATION_ERROR`) with the field `options.buttons.<button>` and the code `INVALID`.
 - In the entity definition of an integration driver, the buttons which the Remote model doesn't have are ignored: a
   driver can use the same definition for all models.
 - A backup of another Remote model only restores the buttons of the Remote model, like the button mappings of
@@ -359,13 +364,14 @@ Web view functions:
 | reload                      | Reload the page.                                                                                                                                                                                                                                             |
 | stop                        | Stop loading the page.                                                                                                                                                                                                                                       |
 | close                       | Close the web view and return to the previous screen.                                                                                                                                                                                                        |
+| home                        | Close the web view, together with the activity screen or other screen below it, and return to the current profile page. The default action of HOME.                                                                                                         |
 | toggle_navigation           | Show or hide the navigation controls, see `show_navigation`. The change isn't saved to the entity.                                                                                                                                                           |
 | focus_next, focus_previous  | Move the focus to the next or the previous element of the page, like `Tab` and `Shift+Tab` on a keyboard.                                                                                                                                                    |
 | none                        | The button does nothing.                                                                                                                                                                                                                                     |
 
 Keys: the `KeyboardEvent.key` values of the [UI Events key values](https://www.w3.org/TR/uievents-key/) `ArrowUp`,
 `ArrowDown`, `ArrowLeft`, `ArrowRight`, `Enter`, `Escape`, `Backspace`, `Tab`, `PageUp`, `PageDown`, `Home`, `End`,
-`ContextMenu`, `BrowserBack`, `BrowserForward`, `BrowserRefresh`, `BrowserStop`, `Exit`, `AudioVolumeUp`,
+`ContextMenu`, `BrowserBack`, `BrowserForward`, `BrowserRefresh`, `BrowserStop`, `BrowserHome`, `Exit`, `AudioVolumeUp`,
 `AudioVolumeDown`, `AudioVolumeMute`, `ChannelUp`, `ChannelDown`, `MediaPlayPause`, `MediaPlay`, `MediaPause`,
 `MediaStop`, `MediaRecord`, `MediaRewind`, `MediaFastForward`, `MediaTrackPrevious`, `MediaTrackNext`, `ColorF0Red`,
 `ColorF1Green`, `ColorF2Yellow` and `ColorF3Blue`.
@@ -395,6 +401,7 @@ Default actions, if neither the global setting nor the web view changes a button
 | `DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT`, `DPAD_RIGHT` | key `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight` |
 | `DPAD_MIDDLE`                                     | key `Enter`                                           |
 | `BACK`                                            | function `close`                                      |
+| `HOME`                                            | function `home`                                       |
 | `VOLUME_UP`, `VOLUME_DOWN`                        | function `zoom_in`, `zoom_out`                        |
 | `CHANNEL_UP`, `CHANNEL_DOWN`                      | function `page_up`, `page_down`                       |
 | `MENU`                                            | key `ContextMenu`                                     |
@@ -465,8 +472,8 @@ See [user overrides](README.md#user-overrides).
 - `null` removes an override: the option of the integration driver applies again.
 - `buttons` is merged button by button: an override of a button replaces the action of the driver for this button,
   `null` removes the override. `null` instead of the object removes all button overrides. A button which the Remote
-  model doesn't have, a button with a fixed function or an unknown button is refused with error code `400` with the
-  field `options.user.buttons.<button>`.
+  model doesn't have, a button with a fixed function, `pass` for `HOME` or an unknown button is refused with error code
+  `400` with the field `options.user.buttons.<button>`.
 - A user-defined web view has no user overrides: its options are changed directly. An option in `options.user` is
   refused with error code `400`.
 
@@ -508,8 +515,8 @@ can change single buttons with its `buttons` option.
 - A change is merged button by button: a button which is not in the request keeps its action, an action replaces the
   action of the button, `null` resets the button to its default action.
 - Only the buttons of the Remote model can be changed. A button which the model doesn't have, e.g. `MENU` on a Remote
-  Two, a button with a fixed function (`HOME`, `POWER`, `VOICE`) or an unknown button is refused with error code `400`
-  (`VALIDATION_ERROR`) with the field `buttons.<button>` and the code `INVALID`.
+  Two, a button with a fixed function (`POWER`, `VOICE`), `pass` for `HOME` or an unknown button is refused with error
+  code `400` (`VALIDATION_ERROR`) with the field `buttons.<button>` and the code `INVALID`.
 - A backup of another Remote model only restores the buttons of the Remote model, like the button mappings of
   activities: the buttons which the model doesn't have are removed.
 
@@ -648,7 +655,7 @@ interactive, or from the list of included entities of an activity.
   web view.
 - Button handling, also on top of an activity screen:
   - HOME closes the web view, together with the activity screen or other screen below it, and returns to the current
-    profile page.
+    profile page, unless HOME has another action. A long press of HOME always does.
   - POWER and VOICE keep their normal function.
   - All other buttons have the action of the [buttons](#buttons) option of the web view and the
     [global button settings](#button-settings). By default, BACK closes the web view, the D-pad sends the arrow keys
@@ -1104,7 +1111,7 @@ The Remote checks the options of a web view entity from an integration driver wi
 user-defined web view.
 
 - A web view entity with invalid options, e.g. an invalid `url`, `basic` authentication without `username`, a cookie
-  without `value`, or a button with a fixed function or an unknown button, is ignored: it isn't offered as an available
+  without `value`, a button with a fixed function, `pass` for `HOME` or an unknown button, is ignored: it isn't offered as an available
   entity, and an `entity_available` event with it doesn't change the configured web view.
 - Unknown options are removed.
 - The buttons which the Remote model doesn't have are removed, see [buttons](#buttons).

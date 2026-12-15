@@ -10,6 +10,13 @@ This section contains unreleased changes which will be part of an upcoming relea
 
 ---
 
+## 0.62.0
+### Added
+- Web view `HOME` button (`WebviewButton`) with the default action `home`, the new web view function `home`
+  (`WebviewButtonFunction`) and the new key `BrowserHome` (`WebviewButtonKey`), in the global web view settings, the
+  `buttons` option and the user overrides of a web view. `pass` for `HOME` is refused. A long press of HOME always
+  closes the web view.
+
 ## 0.61.1
 ### Added
 - `toggle` user interface item type with the `toggle` configuration object (`UserInterfaceItemToggle`: `entity_id`,
