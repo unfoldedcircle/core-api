@@ -8,7 +8,7 @@ asyncapi: 2.2.0
 id: 'urn:com:unfoldedcircle:integration'
 info:
   title: Remote Two/3 WebSocket Integration API
-  version: '0.20.2'
+  version: '0.21.1'
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -2302,7 +2302,6 @@ components:
                   - seek
                   - media_duration
                   - media_position
-                  - media_position_updated_at
                   - media_title
                   - media_artist
                   - media_album

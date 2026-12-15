@@ -131,7 +131,7 @@ Multiple features can act on the same attribute.
 | media_position            | media_position             | number  |                                         | Current media position in seconds.                                                             |
 |                           | play_pause, stop           |         |                                         |                                                                                                |
 |                           | fast_forward, rewind, seek |         |                                         |                                                                                                |
-| media_position_updated_at | media_position             | string  | datetime (ISO 8601)                     | Optional timestamp when `media_position` was last updated. Requires integration support.       |
+| media_position_updated_at | media_position             | string  | date-time (ISO 8601, UTC)               | Time at which `media_position` was valid. See [media position](#media-position).               |
 | media_id                  | media_type                 | string  |                                         | The content ID of media being played.                                                          |
 | media_type                | media_type                 | string  | [Media type](#media-content-types)      | The content type of media being played.                                                        |
 | media_image_url           | media_image_url            | string  |                                         | URL to retrieve the album art or an image representing what's being played.                    |
@@ -157,6 +157,62 @@ Multiple features can act on the same attribute.
 | play_media_action         | play_media_action          | list    | [Media Play Action](#media-play-action) | Supported media play actions.                                                                  |
 | search_media_classes      | search_media_classes       | list    | [Media Classes](#media-classes)         | List of media classes to use as a filter for `search_media`. Custom classes should be avoided. |
 | 🚧 search_media_filters   | search_media_filters       | list    |                                         |                                                                                                |
+
+#### Media position
+
+`media_position` is a snapshot: the position in seconds at one point in time. A driver does not have to send it every
+second. While the player is in state `PLAYING`, a client advances the shown position by itself, and stops doing so in
+every other state.
+
+`media_position_updated_at` is the time at which that snapshot was taken. With it, a client also shows the right
+position when it receives the snapshot late: after the Remote wakes up from standby, after a reconnect, or when the
+user interface is started in the middle of a track.
+
+The attribute has a different clock on each side of the Remote:
+
+| API             | Clock                             | Presence                                       |
+|-----------------|-----------------------------------|------------------------------------------------|
+| Integration-API | The host the driver is running on | Optional                                       |
+| Core-API        | The Remote                        | Always, when the entity has a `media_position` |
+
+The Remote converts the value: the timestamp of a driver running on the Remote is kept, the timestamp of an external
+driver is converted with the clock difference the Remote learns from that driver's `entity_change` events, and a
+position without a timestamp gets the time of its arrival. A timestamp which is not a date-time, or which lies after
+its arrival, is replaced by the arrival time. The value a Core-API client reads can therefore differ from the value
+the driver sent.
+
+##### Integration drivers
+
+- Format: [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) date-time in UTC, preferably with milliseconds, for
+  example `2025-03-18T07:30:00.000Z`. A UTC offset (`+00:00`) is accepted. A value without a time zone is read as UTC.
+- Use the system clock of the host the driver is running on. If the device or service behind the driver reports the
+  time of its position on its own clock, don't forward that value: convert it to the driver's clock, for example by
+  subtracting the age of the position from the current time.
+- Set it to the time the position was read from the device, not to the time the event is sent, if the two differ.
+- Always send `media_position` and `media_position_updated_at` together, in the same `entity_change` event and in the
+  `entity_states` response. A new position with the previous timestamp is treated as a position without a timestamp.
+- Only change the timestamp when the position was read again. Don't refresh it when another attribute changes, for
+  example the volume: the position would be shown too far back.
+- Don't repeat a position which was not read again in an `entity_change` event without its timestamp: the Remote
+  takes it as a new position, valid at its arrival. The `entity_states` response may repeat it.
+- Send a new pair whenever the position no longer follows from the last one: when playback starts, pauses or resumes,
+  after a seek, fast-forward or rewind, when a new media item starts, even if the position is `0` again, and when
+  buffering ends. During continuous playback, further updates are optional. An update every 10 to 60 seconds corrects
+  drift between the player and the Remote; faster updates only cost energy.
+- Send the playback state in the same event as the pair if both changed.
+- Keep the clock of the driver's host synchronized (NTP). The Remote corrects a constant difference of an external
+  driver's clock, but a clock that jumps makes the shown position jump.
+- Omit the attribute if the time of the position is not known. The Remote then uses the arrival time. Don't send an
+  estimated timestamp.
+
+##### Core-API clients
+
+- Format: RFC 3339 date-time in UTC with milliseconds, for example `2025-03-18T07:30:00.000Z`.
+- The current position is `media_position + (now - media_position_updated_at)` while the state is `PLAYING`, limited
+  to `0..media_duration`, where `now` is the Remote's clock. In every other state it is `media_position`.
+- A client running on the Remote can use the system clock. A client on another host, for example a web browser, has
+  a clock of its own: it should take the time a position arrived as "now" for that position, treat a timestamp in the
+  future as "now", and count on its own monotonic clock from there.
 
 ### States
 
@@ -660,6 +716,7 @@ The following attributes are supported:
 | volume                 | Current volume.                                                                                                                                                                                      |
 | muted                  | Mute state.                                                                                                                                                                                          |
 | media_position         | Current playback position.                                                                                                                                                                           |
+| media_position_updated_at | Time at which `media_position` was valid, see [media position](#media-position).                                                                                                                     |
 | media_duration         | Duration of current media.                                                                                                                                                                           |
 | media_title            | Current media title.                                                                                                                                                                                 |
 | media_artist           | Current media artist.                                                                                                                                                                                |
