@@ -34,6 +34,10 @@ _Changes in the next release_
   - Add query parameter to resource type endpoint to filter items.
   - New `sensor` widget for the activity user interface.
 - Media-player entity: new attribute `media_position_updated_at`.
+  - Integration-API: optional, on the clock of the driver's host. Guidance for integration drivers on when to send a
+    new position and timestamp.
+  - Core-API: on the Remote's clock, always present with `media_position`. The Remote converts the timestamp of an
+    external driver and sets the arrival time for a position without a timestamp.
 - Dock 3 external port configuration.
 - Voice Assistant support.
 - Select Entity support.
@@ -104,6 +108,8 @@ _Changes in the next release_
 - Light entity: the `brightness` parameter of the `on` command is 0..255, not a percentage value.
 - Integration-API: the sensor entity option `custom_unit` is a plain text, as in the sensor entity documentation and
   the Remote implementation. The AsyncAPI definition wrongly referenced a language text.
+- Integration-API: `media_position_updated_at` is a media-player attribute, not a feature. It was wrongly listed in
+  the media-player features of the AsyncAPI definition.
 
 ---
 
