@@ -83,6 +83,10 @@ _Changes in the next release_
   Integration-API, as power switch of the remote entity itself. Supported in Remote firmware 2.15.0 and newer.
 - Color wheel widget (`color_wheel`) for the activity user interface: shows and sets the hue and saturation of a light
   with the `color` feature. Supported in Remote firmware 2.15.0 and newer.
+- Web view entity: the HOME button can be changed in the fullscreen web view, e.g. to send the new `BrowserHome` key to
+  a page which handles HOME itself. Its default is the new `home` function, which closes the web view and shows the
+  home screen. A long press of HOME always closes the web view. In the Core APIs and in the web view entity of the
+  Integration-API. Supported in Remote firmware 2.15.0 and newer.
 
 ### Changed
 - Integration-API version 0.20.1.
