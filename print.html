@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-995db0e7.js";
+            window.path_to_searchindex_js = "searchindex-e1c216ed.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-2384133e.js"></script>
@@ -4400,13 +4400,15 @@ for the full message structure.</p>
 <tr><td></td><td>delay</td><td>Number</td><td>Optional: delay in milliseconds between repeated commands.</td></tr>
 <tr><td></td><td>hold</td><td>Number</td><td>Optional: time in milliseconds before a command is released. Defaults to 0 if not specified.</td></tr>
 <tr><td>send_cmd_sequence</td><td>sequence</td><td>String array</td><td>Command list. Same defaults are used as for the <code>send_cmd</code> command.</td></tr>
-<tr><td></td><td>repeat</td><td>Number</td><td>Optional: how many times each command shall be repeated.</td></tr>
+<tr><td></td><td>repeat</td><td>Number</td><td>Optional: how many times the whole sequence shall be sent. Defaults to 1 if not specified.</td></tr>
 <tr><td></td><td>delay</td><td>Number</td><td>Optional: delay in milliseconds between commands.</td></tr>
 <tr><td></td><td>hold</td><td>Number</td><td>Optional: time in milliseconds before each command is released.</td></tr>
 </tbody>
 </table>
 </div>
 <ul>
+<li><code>repeat</code> of <code>send_cmd_sequence</code> repeats the sequence, not each command: the sequence <code>[A, B]</code> with <code>repeat: 2</code> is
+sent as <code>A B A B</code>, not as <code>A A B B</code>.</li>
 <li>The <code>command</code> and <code>sequence</code> parameters will either contain a simple command (if specified in entity options) or a
 freetext command. It is up to the integration driver to verify and validate commands.</li>
 <li>A command name may not include whitespace characters.</li>
