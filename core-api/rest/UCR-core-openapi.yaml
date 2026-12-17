@@ -6,7 +6,7 @@ openapi: 3.1.1
 info:
   title: Remote Two/3 REST Core-API
   summary: REST Core-API for Remote Two/3
-  version: 0.62.0
+  version: 0.63.0
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -8229,7 +8229,8 @@ paths:
 
         The metadata is defined per entity type and doesn't refer to a specific entity. Some parameters load their limits
         or selection lists from the entity the command is configured for, see `limits` in `EntityCmdParamNumber` and
-        `items` in `EntityCmdParamSelection`.
+        `items` in `EntityCmdParamSelection`. A parameter can also be a list of other entities, see
+        `EntityCmdParamEntityList`.
 
         The commands available for a specific entity can be retrieved with the WebSocket `get_entity_commands` message.
       operationId: getEntityCommandMetadata
@@ -19728,6 +19729,7 @@ components:
             - regex
             - enum
             - selection
+            - entity_list
         optional:
           description: Parameter is optional.
           type: boolean
@@ -19931,6 +19933,46 @@ components:
           items:
             source: attributes
             field: source_list
+    EntityCmdParamEntityList:
+      type: object
+      description: |
+        List of entity identifiers as parameter value, for a command which refers to other entities.
+
+        The command metadata is defined per entity type and doesn't refer to a specific entity. The entity is given by the
+        client context, e.g. the target entity of a button mapping, a UI item or a sequence step.
+
+        The listed entities must belong to the same integration as the target entity. They don't have to be configured
+        entities. For the `group_members` parameter of the media player `join`, `unjoin` and `set_group` commands, a client
+        offers the players in the `group_members` and `group_candidates` attributes of the target entity.
+
+        An empty list is valid if `min` is 0: `set_group` without players means that the target player plays alone.
+      allOf:
+        - $ref: '#/components/schemas/EntityCmdParamCommon'
+        - properties:
+            entity_type:
+              description: Entity type of the listed entities.
+              $ref: '#/components/schemas/EntityType'
+            feature:
+              description: Feature the listed entities must have, e.g. `grouping` for a media player entity.
+              type: string
+            min:
+              description: Minimal number of entities (inclusive).
+              type: integer
+              default: 0
+            max:
+              description: Maximal number of entities (inclusive).
+              type: integer
+          required:
+            - entity_type
+      examples:
+        - name:
+            en: Speakers
+          param: group_members
+          type: entity_list
+          entity_type: media_player
+          feature: grouping
+          min: 1
+          max: 32
     EntityCommandMetadata:
       type: object
       properties:
@@ -19961,6 +20003,7 @@ components:
               - $ref: '#/components/schemas/EntityCmdParamRegex'
               - $ref: '#/components/schemas/EntityCmdParamEnum'
               - $ref: '#/components/schemas/EntityCmdParamSelection'
+              - $ref: '#/components/schemas/EntityCmdParamEntityList'
             discriminator:
               propertyName: type
               mapping:
@@ -19969,6 +20012,7 @@ components:
                 regex: '#/components/schemas/EntityCmdParamRegex'
                 enum: '#/components/schemas/EntityCmdParamEnum'
                 selection: '#/components/schemas/EntityCmdParamSelection'
+                entity_list: '#/components/schemas/EntityCmdParamEntityList'
       required:
         - id
         - cmd_id

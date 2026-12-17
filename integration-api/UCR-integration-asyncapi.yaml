@@ -8,7 +8,7 @@ asyncapi: 2.2.0
 id: 'urn:com:unfoldedcircle:integration'
 info:
   title: Remote Two/3 WebSocket Integration API
-  version: '0.21.0'
+  version: '0.22.0'
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -2331,6 +2331,9 @@ components:
                   - browse_media
                   - search_media
                   - search_media_classes
+                  - grouping
+                  - group_volume
+                  - group_mute
             options:
               type: object
               properties:
@@ -2460,6 +2463,36 @@ components:
         - OFF
         - ALL
         - ONE
+
+    GroupMember:
+      description: |
+        🚧 A player in the `group_members` and `group_candidates` attributes of a media player entity.
+
+        See [speaker groups](https://github.com/unfoldedcircle/core-api/blob/main/doc/entities/entity_media_player.md#speaker-groups)
+        for more information.
+      type: object
+      properties:
+        entity_id:
+          description: Entity identifier of the player. The player does not have to be configured on the Remote.
+          type: string
+          minLength: 1
+          maxLength: 255
+        name:
+          description: |
+            Fallback display name of the player. Only shown if the entity is not configured on the Remote.
+          type: string
+          minLength: 1
+          maxLength: 64
+        fixed:
+          description: |
+            The player is a member of the group which cannot be removed. Only used in the `group_members` attribute.
+          type: boolean
+          default: false
+      required:
+        - entity_id
+      example:
+        entity_id: media_player.kitchen
+        name: Kitchen
 
     MediaPlayAction:
       description: |

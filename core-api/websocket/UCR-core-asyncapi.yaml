@@ -6,7 +6,7 @@ asyncapi: 2.6.0
 id: urn:com:unfoldedcircle:core
 info:
   title: Remote Two/3 WebSocket Core-API
-  version: 0.55.0
+  version: 0.56.0
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -1894,8 +1894,8 @@ components:
 
         The metadata is defined per entity type and doesn't refer to a specific entity. Some parameters load their
         limits or selection lists from the entity the command is configured for. See the `EntityCommandMetadata`
-        object in the REST Core-API for the full definition, including `limits` of a number parameter and `items` of
-        a selection parameter.
+        object in the REST Core-API for the full definition, including `limits` of a number parameter, `items` of
+        a selection parameter and the entity list parameter.
       tags:
         - name: entity
       payload:
