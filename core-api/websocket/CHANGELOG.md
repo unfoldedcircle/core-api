@@ -13,8 +13,8 @@ This section contains unreleased changes which will be part of an upcoming relea
 ## 0.56.0
 ### Added
 - Command parameter type `entity_list` in the entity command metadata of `get_entity_commands`: a list of entity
-  identifiers, used for the `group_members` parameter of the new media player `join` and `unjoin` commands. See the
-  `EntityCmdParamEntityList` object in the REST Core-API and
+  identifiers, used for the `group_members` parameter of the new media player `join`, `unjoin` and `set_group` commands.
+  See the `EntityCmdParamEntityList` object in the REST Core-API and
   [speaker groups](../../doc/entities/entity_media_player.md#speaker-groups).
 
 ## 0.55.0

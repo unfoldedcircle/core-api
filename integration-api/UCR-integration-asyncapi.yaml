@@ -2332,6 +2332,8 @@ components:
                   - search_media
                   - search_media_classes
                   - grouping
+                  - group_volume
+                  - group_mute
             options:
               type: object
               properties:
@@ -2464,8 +2466,7 @@ components:
 
     GroupMember:
       description: |
-        🚧 A player in the `group_members` and `group_candidates` attributes of a media player entity with the `grouping`
-        feature.
+        🚧 A player in the `group_members` and `group_candidates` attributes of a media player entity.
 
         See [speaker groups](https://github.com/unfoldedcircle/core-api/blob/main/doc/entities/entity_media_player.md#speaker-groups)
         for more information.
@@ -2482,6 +2483,11 @@ components:
           type: string
           minLength: 1
           maxLength: 64
+        fixed:
+          description: |
+            The player is a member of the group which cannot be removed. Only used in the `group_members` attribute.
+          type: boolean
+          default: false
       required:
         - entity_id
       example:
