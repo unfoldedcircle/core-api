@@ -94,6 +94,8 @@ _Changes in the next release_
 - Integration-API: describe `name` of the driver version (`driverVersion`): the English friendly name of the driver.
 - Remote entity: document the value ranges of the `repeat`, `delay` and `hold` parameters of `send_cmd` and
   `send_cmd_sequence`.
+- Remote entity: `repeat` of `send_cmd_sequence` repeats the whole sequence (`A B A B`), not each command. The
+  documentation said "how many times each command shall be repeated", which reads as `A A B B`.
 - Integration-API media browsing and search: `limit` in the `pagination` of a response is the number of returned items,
   as in the AsyncAPI definition and the Remote implementation, not the page size. A request asks for at most 100
   items per page.

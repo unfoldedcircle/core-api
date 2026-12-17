@@ -345,10 +345,12 @@ for the full message structure.
 |                   | delay      | Number       | Optional: delay in milliseconds between repeated commands.                                   |
 |                   | hold       | Number       | Optional: time in milliseconds before a command is released. Defaults to 0 if not specified. |
 | send_cmd_sequence | sequence   | String array | Command list. Same defaults are used as for the `send_cmd` command.                          |
-|                   | repeat     | Number       | Optional: how many times each command shall be repeated.                                     |
+|                   | repeat     | Number       | Optional: how many times the whole sequence shall be sent. Defaults to 1 if not specified.   |
 |                   | delay      | Number       | Optional: delay in milliseconds between commands.                                            |
 |                   | hold       | Number       | Optional: time in milliseconds before each command is released.                              |
 
+- `repeat` of `send_cmd_sequence` repeats the sequence, not each command: the sequence `[A, B]` with `repeat: 2` is
+  sent as `A B A B`, not as `A A B B`.
 - The `command` and `sequence` parameters will either contain a simple command (if specified in entity options) or a
   freetext command. It is up to the integration driver to verify and validate commands.
 - A command name may not include whitespace characters.
