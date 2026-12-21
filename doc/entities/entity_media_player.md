@@ -89,6 +89,7 @@ of the media-player UI on the Remote Two.
 | subtitle                | ❌ | ✅ | The player supports selecting or switching subtitles.                           |
 | record                  | ❌ | ✅ | The player has recording capabilities with record, my_recordings, live commands |
 | settings                | ❌ | ✅ | The player supports a settings menu.                                            |
+| press_and_hold          | ❌ | ✅ | A held button is sent in the [press-and-hold mode](#press-and-hold-mode).       |
 | play_media              | ❌ | ✅ | The player supports playing a specific media item.                              |
 | play_media_action       | ❌ | ✅ | The player supports the play_media action parameter to either play or enqueue.  |
 | clear_playlist          | ❌ | ✅ | The player allows clearing the active playlist.                                 |
@@ -325,6 +326,10 @@ requests in `msg_data.cmd_id`.
 | play_media        | media_id, media_type | Play or enqueue a media item.                                                                                                                          |
 |                   | action               | Optional `MediaPlayAction` enum if feature `play_media_action` is supported. Play now, next or enqueue.                                                |
 | clear_playlist    | -                    | Removes all items from the playback queue. Current playback behaviour is integration-dependent (keep playing the current item or clearing everything). |
+| stop_send         | command              | Stop an active press-and-hold command: `cmd_id` or simple command of the released button. Requires feature `press_and_hold`.                           |
+
+With the `press_and_hold` feature, commands may have the additional `press` parameter.
+See [press-and-hold mode](#press-and-hold-mode).
 
 ### Simple Commands
 
@@ -351,6 +356,56 @@ This allows better integration into Remote Two, like default UI mappings and gro
 - `MENU_`: additional menus, e.g. `MENU_SMART_HOME`, `MENU_QUICK`
 - `DIGIT_`: additional input digits besides the pre-defined numpad digits, e.g. `DIGIT_10`, `DIGIT_10+`
 - `ZONE_`: multi-room functions, e.g. `ZONE_A`, `ZONE_MULTIROOM`
+
+### Press-and-Hold Mode
+
+‼️ New feature in Integration-API 0.22.0
+
+Media-players are mostly TVs, receivers and streaming devices, where a held button has its own meaning: the volume
+ramps, the cursor moves on, a long press of the enter key opens a context menu. Without the `press_and_hold` feature,
+a held button on the Remote is sent as a series of identical commands. The driver cannot tell a held button from fast
+single presses, and it does not know when the button is released.
+
+A media-player entity with the `press_and_hold` feature is told about both. This is the same mode as the
+[press mode of the remote-entity](entity_remote.md#press-mode---physical-button-press-and-hold), with the same feature
+name, parameter and stop command.
+
+| Button        | Requests to the integration driver                                                             |
+|---------------|------------------------------------------------------------------------------------------------|
+| Short press   | The command once, without the `press` parameter. Same as without the feature.                  |
+| Held          | The command with `press: true`, repeated about every 100-200ms while the button is held.       |
+| Released      | `stop_send` with the released command in the `command` parameter.                              |
+
+- The press-and-hold mode is used for commands without parameters and for [simple commands](#simple-commands).
+  - It is not used for the `on`, `off` and `toggle` commands, and not for commands with parameters like `volume`,
+    `seek` or `select_source`.
+- A held button is only sent in the press-and-hold mode. The command is not sent without the `press` parameter first.
+- The first request with `press: true` starts the hold. All following requests for the same command only confirm that
+  the button is still held, they are not new button presses.
+- The `command` parameter of `stop_send` contains the `cmd_id` of the held command, for example `cursor_up`, or the
+  name of the simple command.
+- The mode is only used for buttons the user presses. Commands of activity sequences and macros are sent as single
+  commands.
+
+Implementation notes:
+- An integration driver is free to determine what a held button does. This depends on the controlled device:
+  - If the device supports key-down and key-up events, send key-down for the first request and key-up when the hold
+    ends.
+  - If the device has a dedicated long-press function for a command, trigger it instead of the normal command.
+  - Otherwise, repeat the command at a rate which suits the device until the hold ends, or execute it only once.
+- **MANDATORY stop conditions:** Integration drivers MUST immediately terminate a press-and-hold operation when:
+  - the `stop_send` command is received
+  - no follow-up request for the command is received within 300ms (configurable timeout)
+  - the WebSocket connection from the Remote is closed or interrupted
+  - the standby event is received from the Remote
+- All requests of the press-and-hold mode should be acknowledged quickly. Waiting for the device can lead to timeouts
+  in the user interface.
+
+Compatibility:
+- A Remote with an older firmware does not know the feature and ignores it. A held button is then sent as a series
+  of commands without the `press` parameter, and no `stop_send` is sent. A driver must therefore still handle
+  commands without the `press` parameter.
+- A driver without the feature never receives the `press` parameter or the `stop_send` command.
 
 ### Media Browsing
 
@@ -959,6 +1014,45 @@ Specify a sound mode value contained in the `sound_mode_list` attribute array.
     "entity_type": "media_player",
     "entity_id": "media-1",
     "cmd_id": "THUMBS_UP"
+  }
+}
+```
+
+#### Press-and-hold command
+
+Requires the `press_and_hold` feature. The request is repeated about every 100-200ms (with an increasing `id`) while
+the button is held:
+
+```json
+{
+  "kind": "req",
+  "id": 124,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media-1",
+    "cmd_id": "cursor_down",
+    "params": {
+      "press": true
+    }
+  }
+}
+```
+
+Once the button is released, the `stop_send` request is sent:
+
+```json
+{
+  "kind": "req",
+  "id": 134,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media-1",
+    "cmd_id": "stop_send",
+    "params": {
+      "command": "cursor_down"
+    }
   }
 }
 ```

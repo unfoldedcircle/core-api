@@ -2324,6 +2324,7 @@ components:
                   - subtitle
                   - record
                   - settings
+                  - press_and_hold
                   - play_media
                   - play_media_action
                   - clear_playlist

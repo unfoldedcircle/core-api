@@ -9,9 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Added
-- Integration-API 0.22.0: press-and-hold mode for remote-entities. A remote-entity with the new `press_and_hold`
-  feature receives `send_cmd` requests with the `press` parameter while a button is held, and the new `stop_send`
-  command once it is released.
+- Integration-API 0.22.0: press-and-hold mode for remote and media-player entities, with the new `press_and_hold`
+  feature:
+  - A remote-entity receives `send_cmd` requests with the `press` parameter while a button is held.
+  - A media-player entity receives its commands and simple commands with the `press` parameter while a button is held.
+  - Both receive the new `stop_send` command once the button is released.
 - User guide with the support center articles about web views and the supported icon and image formats
   (`doc/user-guide`).
 - Integration-API driver setup flow:
