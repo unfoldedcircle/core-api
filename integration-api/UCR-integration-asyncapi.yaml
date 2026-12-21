@@ -8,7 +8,7 @@ asyncapi: 2.2.0
 id: 'urn:com:unfoldedcircle:integration'
 info:
   title: Remote Two/3 WebSocket Integration API
-  version: '0.21.1'
+  version: '0.22.0'
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -2324,6 +2324,7 @@ components:
                   - subtitle
                   - record
                   - settings
+                  - press_and_hold
                   - play_media
                   - play_media_action
                   - clear_playlist
@@ -2573,6 +2574,7 @@ components:
                 type: string
                 enum:
                   - send_cmd
+                  - press_and_hold
                   - on_off
                   - toggle
             options:
@@ -3488,7 +3490,7 @@ components:
 
     SimpleRemoteCommand:
       type: string
-      format: "^\\S{1,20}$"
+      format: "^\\S{1,60}$"
 
     # derived from Core-API integrationSetupChange: without driver_id
     driverSetupChange:

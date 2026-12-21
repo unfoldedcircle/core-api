@@ -23,6 +23,7 @@ The provided Bash wrapper script [`create-html-docker.sh`](create-html-docker.sh
 
 | Integration API | UCR Firmware | Core Simulator |
 |-----------------|--------------|----------------|
+| 0.22.0          |              |                |
 | 0.21.0          | 2.15.0-beta  | 0.88.2         |
 | 0.17.2          | 2.13.1-beta  | 0.84.2         |
 | 0.17.1          | 2.13.0-beta  | 0.84.2         |
