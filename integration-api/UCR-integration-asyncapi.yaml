@@ -2302,7 +2302,6 @@ components:
                   - seek
                   - media_duration
                   - media_position
-                  - media_position_updated_at
                   - media_title
                   - media_artist
                   - media_album
