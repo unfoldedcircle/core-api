@@ -341,12 +341,12 @@ for the full message structure.
 | on                | -          |              | Send the on-command to the controlled device.                                                                |
 | off               | -          |              | Send the off-command.                                                                                        |
 | toggle            | -          |              | Toggle the power state of the controlled device, either from on -> off or from off -> on.                    |
-| send_cmd          | command    | String(20)   | A single command: command identifier to execute.                                                             |
+| send_cmd          | command    | String(60)   | A single command: command identifier to execute.                                                             |
 |                   | repeat     | Number       | Optional: number of times to execute the command. Defaults to 1 if not specified.                            |
 |                   | delay      | Number       | Optional: delay in milliseconds between command repetitions. Default: driver-specific.                       |
 |                   | hold       | Number       | Optional: duration in milliseconds to hold the command before release. Defaults to 0 if not specified.       |
 |                   | press      | boolean      | Optional: indicates physical button press-and-hold mode (default: false), `delay` and `hold` can be ignored. |
-| stop_send         | command    | String(20)   | Stop an active `send_cmd` with the `press` option: command identifier of the released button.                |
+| stop_send         | command    | String(60)   | Stop an active `send_cmd` with the `press` option: command identifier of the released button.                |
 | send_cmd_sequence | sequence   | String array | Command list. Same defaults are used as for the `send_cmd` command.                                          |
 |                   | repeat     | Number       | Optional: how many times the whole sequence shall be sent. Defaults to 1 if not specified.                   |
 |                   | delay      | Number       | Optional: delay in milliseconds between commands.                                                            |

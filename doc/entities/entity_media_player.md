@@ -251,8 +251,8 @@ the media player with a different icon, behaviour etc.
 Optional features of the media-player entity.
 
 | Name              | Type      | Values | Default     | Description                                                                                                                                                                                                                                                                                                           |
-|-------------------|-----------|--------|-------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| simple_commands   | array     | string | []          | Additional commands the media-player supports, which are not covered in the feature list. See [simple commands](#simple-commands).<br/>Example: `["EXIT", "THUMBS_UP", "THUMBS_DOWN"]`                                                                                                                                |
+|-------------------|-----------|------------|-------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| simple_commands   | array     | string(60) | []          | Additional commands the media-player supports, which are not covered in the feature list. See [simple commands](#simple-commands).<br/>Example: `["EXIT", "THUMBS_UP", "THUMBS_DOWN"]`                                                                                                                                |
 | volume_steps      | number    | 2..100 | 100         | Number of available volume steps for the set volume command and UI controls.<br/>Examples: 100 = any value between 0..100, 50 = only odd numbers, 3 = \[33, 67, 100] etc. Value 0 = mute.<br/>Note: if the integration receives an "unexpected" number it is required to round up or down to the next matching value. |
 | stable_id_support | bit field | 0..15  | 5 (bit 0+2) | Stable media-ID support in the `browse` and `search` commands. Default if missing: `5` (Bit 0 and 2) - `browse` and `search` always return stable IDs.                                                                                                                                                                |
 
@@ -341,8 +341,8 @@ These commands are comparable with the infrared remote-entity commands, where ke
 - Command names must be upper case and may not contain spaces.
   - The upper case restriction makes them distinguishable from the pre-defined feature commands. 
   - Only a subset of the 7-bit ASCII printable characters are allowed: `-/_.:+#*°@%()?`
-  - The maximum length is 20 characters.
-  - Command name regex: `^[A-Z0-9\/_.:+#*°@%()?-]{1,20}$`
+  - The maximum length is 60 characters.
+  - Command name regex: `^[A-Z0-9\/_.:+#*°@%()?-]{1,60}$`
 - 🚧 Simple commands cannot be translated yet. In the web-configurator they show up as defined.
 
 #### Command Name Patterns

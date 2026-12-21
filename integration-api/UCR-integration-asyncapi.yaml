@@ -3490,7 +3490,7 @@ components:
 
     SimpleRemoteCommand:
       type: string
-      format: "^\\S{1,20}$"
+      format: "^\\S{1,60}$"
 
     # derived from Core-API integrationSetupChange: without driver_id
     driverSetupChange:
