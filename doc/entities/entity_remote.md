@@ -113,7 +113,7 @@ Prefixes for other common functions:
 
 A default button mapping can be provided in `options.button_mapping`.
 
-The `DeviceButtonMapping` object is defined in the [Integration-API](../../integration-api) and is based on the same
+The `DeviceButtonMapping` object is defined in the [Integration-API](https://unfoldedcircle.github.io/core-api/integration/) and is based on the same
 definition in the Core-API.
 
 Example of `entity.options` object:
@@ -201,7 +201,7 @@ A detailed button mapping can be retrieved with the Core-API: `GET /api/cfg/devi
 
 A default user interface can be provided in `options.user_interface`.
 
-The `UserInterface` object is defined in the [Integration-API](../../integration-api) and is based on the Core-API
+The `UserInterface` object is defined in the [Integration-API](https://unfoldedcircle.github.io/core-api/integration/) and is based on the Core-API
 `ActivityUserInterface` definition.
 
 ##### UI Page Example
@@ -299,12 +299,41 @@ Screen grid sizes for Remote Two:
 
 The screen layout grid definition can be retrieved with the Core-API: `GET /api/cfg/device/screen_layout`.
 
+##### Power switch
+
+A `toggle` item shows a power switch for the remote entity itself: it shows the `state` of the remote entity and sends
+the `toggle` command, or the `on` and `off` commands. The remote entity must have the `on_off` feature. An invalid
+toggle item is removed by the Remote with a warning in its log, the rest of the entity is kept. See
+[toggle in a remote entity](../ui-widgets.md#toggle-in-a-remote-entity). Supported in Remote firmware 2.15.0 and newer.
+
+```json
+{
+  "type": "toggle",
+  "text": "Power",
+  "toggle": {},
+  "location": { "x": 0, "y": 0 },
+  "size": { "width": 2, "height": 1 }
+}
+```
+
+##### Page background
+
+A page can have an optional `background` image that covers the whole screen behind the page items, see
+`UserInterfacePageBackground` in the [Integration-API](https://unfoldedcircle.github.io/core-api/integration/). The image
+must be a background image resource that the user uploaded to the Remote. Full-screen images are 480x800 pixels on the
+Remote 3 and 480x854 pixels on the Remote Two; `scale`, `align` and `dim` adapt the image to the screen. An invalid
+background is removed by the Remote with a warning in its log, the rest of the entity is kept.
+
+```json
+"background": { "image": "custom:living_room.jpg", "scale": "fill", "align": "center", "dim": 40 }
+```
+
 ## Integration API
 
 ### Commands
 
 The integration driver has to implement a handler for the `entity_command` WebSocket message to process the following
-command requests in `msg_data.cmd_id`. See [Command examples](#command-examples) and [Integration-API](../../integration-api)
+command requests in `msg_data.cmd_id`. See [Command examples](#command-examples) and [Integration-API](https://unfoldedcircle.github.io/core-api/integration/)
 for the full message structure.
 
 | cmd_id            | Parameters | Type         | Description                                                                                                  |
@@ -319,17 +348,21 @@ for the full message structure.
 |                   | press      | boolean      | Optional: indicates physical button press-and-hold mode (default: false), `delay` and `hold` can be ignored. |
 | stop_send         | command    | String(20)   | Stop an active `send_cmd` with the `press` option: command identifier of the released button.                |
 | send_cmd_sequence | sequence   | String array | Command list. Same defaults are used as for the `send_cmd` command.                                          |
-|                   | repeat     | Number       | Optional: how many times each command shall be repeated.                                                     |
+|                   | repeat     | Number       | Optional: how many times the whole sequence shall be sent. Defaults to 1 if not specified.                   |
 |                   | delay      | Number       | Optional: delay in milliseconds between commands.                                                            |
 |                   | hold       | Number       | Optional: time in milliseconds before each command is released.                                              |
 
+- `repeat` of `send_cmd_sequence` repeats the sequence, not each command: the sequence `[A, B]` with `repeat: 2` is
+  sent as `A B A B`, not as `A A B B`.
 - The `command` and `sequence` parameters will either contain a simple command (if specified in entity options) or a
   free-form command. Integration drivers are responsible for verifying and validating commands.
 - A command name may not include whitespace characters.
 - The maximum length of a command name is 20 characters.
-- A command name may not be any of the defined `cmd_id` commands: on, off, toggle, send_cmd, send_cmd_sequence
+- A command name may not be any of the defined `cmd_id` commands: on, off, toggle, send_cmd, stop_send, send_cmd_sequence
 - If no `delay` parameter is included, the integration driver has to choose an appropriate delay based on the command
   and controlled device.
+- Value ranges: `repeat` 0 to 100, `delay` and `hold` 0 to 10000 milliseconds. The Integration-API does not limit
+  them, but the Remote does not store or send commands with other values.
 
 ### Continuous Key Repeat
 
@@ -361,7 +394,7 @@ Implementation notes:
 
 #### Press Mode - Physical Button Press-and-Hold
 
-‼️ New feature in Integration-API 0.##.##
+‼️ New feature in Integration-API 0.22.0
 
 To have better support for long button presses by a user, the `send_cmd` is enhanced with an additional flag, and once
 the button is released the `stop_send` request is sent to the integration driver.

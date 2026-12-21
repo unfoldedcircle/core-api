@@ -24,6 +24,10 @@ Supported entities:
 - [Remote](entity_remote.md)
 - [Sensor](entity_sensor.md)
 - [IR-Emitter](entity_ir_emitter.md)
+- [Select](entity_select.md)
+- [Number](entity_number.md)
+- [Voice Assistant](entity_voice_assistant.md)
+- [Web View](entity_webview.md)
 
 The 🚧 icon within the entity descriptions indicates a planned feature.
 
@@ -96,7 +100,7 @@ All entities share a set of common attributes like `name` and the `UNAVAILABLE`,
 An entity implementation defines additional features, attributes, states and options which need to be handled in the
 driver implementation.
 
-Please see [Integration AsyncAPI definition](../../integration-api/UCR-integration-asyncapi.yaml) for more information and additional options.
+Please see [Integration AsyncAPI definition](https://unfoldedcircle.github.io/core-api/integration/) for more information and additional options.
 
 ### Common entity definition
 
@@ -108,7 +112,7 @@ All entities share the following properties in the `entity` structure:
 | entity_type     | Entity device type name: one of the supported entities.                                                                                                                                       |
 | device_id       | Optional associated device, if the integration driver supports multiple devices.                                                                                                              |
 | features        | Supported features of the entity. See concrete entity definition for available features.                                                                                                      |
-| name            | Human readable name of the entity or device. Default value of the entity name for the entity configuration in the remote. Changeable by the user.                                             |
+| name            | Human-readable name of the entity or device. Default value of the entity name for the entity configuration in the remote. Changeable by the user.                                             |
 | area            | Optional area name, e.g. `Living room`. This information might be used by the UI in the setup process to automatically create profile pages for all areas returned in the available entities. |
 
 ### Features
@@ -149,6 +153,37 @@ Options are feature modifiers to customize certain behaviour, e.g. the default `
 current state to be retrievable. If a switch can't provide its current state, it becomes a toggle switch with setting
 the `readable` option to `false`. 
 
+#### User overrides
+
+Some options can be overridden by the user, e.g. the number of decimal places of a sensor value. The user values are
+stored in the `options.user` object of the configured entity, using the same option names. They take precedence over
+the options of the integration driver.
+
+- The user values are edited in the web-configurator, with the entity update request of the Core-API. The Remote user
+  interface doesn't offer editing them, it applies them wherever the entity is shown.
+- The `user` option is reserved for the Remote. An integration driver must not send it, the Remote ignores it in the
+  entity definition of a driver.
+- The user values are kept if the integration driver provides an updated entity definition.
+- The entity documentation lists the options which can be overridden by the user.
+
+Example of a number entity with a user override of the `decimals` and `display_mode` options:
+
+```json
+{
+  "options": {
+    "min": 0,
+    "max": 100,
+    "step": 0.5,
+    "decimals": 1,
+    "display_mode": "auto",
+    "user": {
+      "decimals": 0,
+      "display_mode": "stepper"
+    }
+  }
+}
+```
+
 ### Commands
 
 For all user or scene interactions with an entity, like switching it on or changing an attribute, the remote sends an
@@ -183,6 +218,8 @@ to execute by the driver:
 - Once the value has been set or confirmed by the physical device, an `entity_change` event message must be sent by the
   integration driver with the new value(s). Of course, this only applies to stateful attributes and not to buttons or 
   "fire and forget" commands.
+- Exception: the commands of a [web view entity](entity_webview.md#commands) are executed by the user interface of the
+  Remote. They are never sent to the integration driver.
 
 ### Events
 

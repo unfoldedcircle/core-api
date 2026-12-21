@@ -1,0 +1,80 @@
+name: Deploy mdbook
+on:
+  push:
+   branches:
+     - main
+   paths:
+     - 'book.toml'
+     - 'doc/**'
+     - 'tools/webview-test-pages/**'
+     - 'tools/device-api-simulator/src/**'
+     - '.github/workflows/deploy_mdbook.yml'
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+jobs:
+  deploy:
+    name: Deploy mdbook
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # To push a branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install mdbook
+        # latest version is not recommended, since it also includes breaking alpha & beta versions
+        # tag=$(curl 'https://api.github.com/repos/rust-lang/mdbook/releases/latest' | jq -r '.tag_name')
+        run: |
+          tag=v0.5.2
+          url="https://github.com/rust-lang/mdbook/releases/download/${tag}/mdbook-${tag}-x86_64-unknown-linux-gnu.tar.gz"
+          mkdir mdbook
+          curl -sSL $url | tar -xz --directory=./mdbook
+          echo `pwd`/mdbook >> $GITHUB_PATH
+      - name: Install mdbook mermaid extension
+        run: |
+          tag=v0.17.0
+          url="https://github.com/badboy/mdbook-mermaid/releases/download/${tag}/mdbook-mermaid-${tag}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -sSL $url | tar -xz --directory=./mdbook
+
+      - name: Cache cargo install
+        id: cache-cargo-install
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin
+          key: ${{ runner.os }}-cargo-install
+
+      - name: Install mdbook yapp extension
+        if: steps.cache-cargo-install.outputs.cache-hit != 'true'
+        run: |
+          cargo install mdbook-yapp
+
+      - name: Build Book
+        run: |
+          mdbook --version
+          mdbook-mermaid install .
+          mdbook build
+
+      - name: Add the web view test pages
+        # served at tools/webview-test-pages/; the device state page loads the simulator from ../device-api-simulator/src/
+        run: |
+          mkdir -p book/tools/webview-test-pages book/tools/device-api-simulator/src
+          cp tools/webview-test-pages/*.html book/tools/webview-test-pages/
+          cp tools/device-api-simulator/src/*.js book/tools/device-api-simulator/src/
+
+      - name: Deploy to GitHub Pages
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
+        with:
+          branch: gh-pages
+          folder: book
+          # keep AsyncAPI & OpenAPI deployments
+          clean-exclude: |
+            dock
+            integration
+            rest
+            ws

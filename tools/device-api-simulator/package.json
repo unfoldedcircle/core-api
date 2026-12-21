@@ -1,0 +1,22 @@
+{
+  "name": "device-api-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Desktop simulator of the device state API for web pages in a web view of the Unfolded Circle Remote (deviceHost, getBattery, standby)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "test:install": "playwright install chromium webkit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

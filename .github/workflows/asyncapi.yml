@@ -15,26 +15,35 @@ on:
       - 'integration-api/**'
       - '.github/workflows/asyncapi.yml'
 
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
 jobs:
   validate:
     name: Validate AsyncAPI
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # To push a branch
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Validate websocket-api
-        uses: WaleedAshraf/asyncapi-github-action@v0.0.10
+        uses: WaleedAshraf/asyncapi-github-action@d31f1627ac7c24132e7c4e4b89948d43b619685a # v0.0.10
         with:
           filepath: './core-api/websocket/UCR-core-asyncapi.yaml'
 
       - name: Validate integration-api
-        uses: WaleedAshraf/asyncapi-github-action@v0.0.10
+        uses: WaleedAshraf/asyncapi-github-action@d31f1627ac7c24132e7c4e4b89948d43b619685a # v0.0.10
         with:
           filepath: './integration-api/UCR-integration-asyncapi.yaml'
 
       - name: Validate dock-api
-        uses: WaleedAshraf/asyncapi-github-action@v0.0.10
+        uses: WaleedAshraf/asyncapi-github-action@d31f1627ac7c24132e7c4e4b89948d43b619685a # v0.0.10
         with:
           filepath: './dock-api/UCD2-asyncapi.yaml'
 
@@ -58,27 +67,31 @@ jobs:
       - name: Generate integration AsyncAPI HTML doc
         run: |
           ag ./integration-api/UCR-integration-asyncapi.yaml @asyncapi/html-template -o ./static/api/integration --force-write
+          cp ./integration-api/*.proto ./static/api/integration/ 
 
       - name: Generate dock AsyncAPI HTML doc
         run: |
           ag ./dock-api/UCD2-asyncapi.yaml @asyncapi/html-template -o ./static/api/dock --force-write
 
       - name: Deploy core API GH page
-        uses: JamesIves/github-pages-deploy-action@v4.5.0
+        if: github.ref == 'refs/heads/main' || contains(github.ref, 'tags/v')
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           branch: gh-pages
           folder: ./static/api/ws
           target-folder: ./ws
 
       - name: Deploy integration API GH page
-        uses: JamesIves/github-pages-deploy-action@v4.5.0
+        if: github.ref == 'refs/heads/main' || contains(github.ref, 'tags/v')
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           branch: gh-pages
           folder: ./static/api/integration
           target-folder: ./integration
 
       - name: Deploy dock API GH page
-        uses: JamesIves/github-pages-deploy-action@v4.5.0
+        if: github.ref == 'refs/heads/main' || contains(github.ref, 'tags/v')
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           branch: gh-pages
           folder: ./static/api/dock

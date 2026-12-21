@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Added
+- Integration-API 0.22.0: press-and-hold mode for remote-entities. A remote-entity with the new `press_and_hold`
+  feature receives `send_cmd` requests with the `press` parameter while a button is held, and the new `stop_send`
+  command once it is released.
+- User guide with the support center articles about web views and the supported icon and image formats
+  (`doc/user-guide`).
+- Integration-API driver setup flow:
+  - The setup process is no longer bounded by fixed timeouts. The Remote keeps a session alive while a client renews
+    it and, while running on battery, caps it with a budget derived from the battery charge level.
+  - New `integrationSetupError` values: `DRIVER_UNAVAILABLE`, `INVALID_INPUT`, `ABORTED`, `ALREADY_CONFIGURED` and
+    `NOT_SUPPORTED`.
+  - New optional `error_message` in the `driver_setup_change` event, to show a driver-provided reason to the user.
+  - Rejected user input can be corrected in place (`state: WAIT_USER_ACTION` with `error: INVALID_INPUT`) instead of
+    failing the whole setup.
+  - New optional `language` in `setup_driver`, so a driver can answer in the user interface language only.
+  - Requires a Remote reporting API version `0.19.0` or newer; drivers using the new values declare `min_core_api`.
+- Readiness check for activity and macro sequences.
 - Bluetooth HID peripheral support.
 - Custom integration installation. 
 - Integration-API: add `get_runtime_info` request message to retrieve driver runtime information from the Remote.
@@ -19,8 +35,80 @@ _Changes in the next release_
   - Control the [Logdy](https://logdy.dev/) web-app.
   - New custom TV icon resource identifier: `ctv:`
   - Add query parameter to resource type endpoint to filter items.
+  - New `sensor` widget for the activity user interface.
 - Media-player entity: new attribute `media_position_updated_at`.
 - Dock 3 external port configuration.
+- Voice Assistant support.
+- Select Entity support.
+- Number Entity support.
+- User interface widget documentation with the new slider and number widgets.
+- User overrides of entity options in `options.user`: `decimals` of the sensor entity, `decimals` and `display_mode` of
+  the number entity.
+- Sensor and number entity: value format rules, `null` value while unavailable. Without the `decimals` option, a sensor
+  value is shown with at most 2 decimal places, and a number value with the decimal places of `step`, `min` and
+  `max`.
+- Sensor entity: new device classes `timestamp`, `date` and `duration` for date, time and time span values, which are
+  formatted by the UI.
+- Media browsing and searching ([feature-and-bug-tracker#70](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/70)).
+- Asynchronous backup export and restore jobs.
+- Custom integrations support in backup export and restore operations.
+- [Web View Entity](doc/entities/entity_webview.md) support (`webview`) to show a web page on the Remote, provided by
+  an integration driver or defined by the user. Supported in Remote firmware 2.14.0 and newer.
+  - Core APIs: user-defined web views (at most 1000), global web view settings with the button mapping of the
+    fullscreen web view and button presets, and the `webview` activity user interface widget.
+  - Web view commands (`open`, `reload`, `clear_cache`, `clear_data`) are executed by the user interface of the Remote,
+    also in sequences, macros and button mappings. They are never sent to an integration driver.
+  - The Remote now also supports the Integration-API `entity_available` and `entity_removed` events.
+  - Device state API for web pages with the `device_api` option: the battery state with `navigator.getBattery()`,
+    the `freeze` and `resume` events on `document`, and `window.deviceHost` with the display state, the power source,
+    the power profile and standby events. Hidden pages are throttled. The device API simulator for page development is in
+    [tools/device-api-simulator](tools/device-api-simulator).
+  - Web view test pages for the keys of the Remote and the device state API, with an event log, in
+    [tools/webview-test-pages](tools/webview-test-pages), also published with the API documentation.
+- Background image for activity and remote user interface pages (`background` with `image`, `scale`, `align` and
+  `dim`), in the Core APIs and in the remote entity of the Integration-API.
+  - Background images can have the profile page header size 480x275 or the full-screen sizes 480x800 (Remote 3) and
+    480x854 (Remote Two) pixels. Up to 100 background images can be stored instead of 50.
+- Default background for all pages of an activity or remote user interface (`user_interface.background`), set with
+  the new `PATCH /activities/{entityId}/ui` and `PATCH /remotes/{entityId}/ui` operations and the WS messages
+  `update_activity_ui` and `update_remote_ui`. A page with its own background shows its own. Also in the remote
+  entity of the Integration-API.
+- Media player widget: `media_player.show_controls` hides the row of control buttons: shuffle, repeat, media browsing
+  and source selection. Supported in Remote firmware 2.15.0 and newer
+  ([feature-and-bug-tracker#776](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/776)).
+- Toggle user interface widget (`toggle`) for activity and remote-entity pages: a switch for a two-state entity feature
+  (`on_off` of a switch, light, media player, climate or remote entity, `mute` and `shuffle` of a media player), with
+  the new toggle-capable features of the entity feature target (`doc/ui-widgets.md`). Also in the remote entity of the
+  Integration-API, as power switch of the remote entity itself. Supported in Remote firmware 2.15.0 and newer.
+- Color wheel widget (`color_wheel`) for the activity user interface: shows and sets the hue and saturation of a light
+  with the `color` feature. Supported in Remote firmware 2.15.0 and newer.
+- Web view entity: the HOME button can be changed in the fullscreen web view, e.g. to send the new `BrowserHome` key to
+  a page which handles HOME itself. Its default is the new `home` function, which closes the web view and shows the
+  home screen. A long press of HOME always closes the web view. In the Core APIs and in the web view entity of the
+  Integration-API. Supported in Remote firmware 2.15.0 and newer.
+
+### Changed
+- Integration-API version 0.20.1.
+- Core APIs: resetting all settings (`DELETE /cfg`, `reset_configuration`) requires the `admin` scope.
+
+### Fixed
+- Integration-API: the sensor entity option `custom_label` is a plain text, as the Remote implements it, and is
+  documented in the sensor entity documentation. The AsyncAPI definition wrongly referenced a language text.
+- Integration-API: describe `name` of the driver version (`driverVersion`): the English friendly name of the driver.
+- Remote entity: document the value ranges of the `repeat`, `delay` and `hold` parameters of `send_cmd` and
+  `send_cmd_sequence`.
+- Remote entity: `repeat` of `send_cmd_sequence` repeats the whole sequence (`A B A B`), not each command. The
+  documentation said "how many times each command shall be repeated", which reads as `A A B B`.
+- Integration-API media browsing and search: `limit` in the `pagination` of a response is the number of returned items,
+  as in the AsyncAPI definition and the Remote implementation, not the page size. A request asks for at most 100
+  items per page.
+- Climate entity: the `hvac_mode` command has the optional `temperature` parameter of the example in the command
+  table.
+- Core APIs: document how the `limits` of a number parameter and the `items` of a selection parameter in the entity
+  command metadata reference the entity the command is configured for.
+- Light entity: the `brightness` parameter of the `on` command is 0..255, not a percentage value.
+- Integration-API: the sensor entity option `custom_unit` is a plain text, as in the sensor entity documentation and
+  the Remote implementation. The AsyncAPI definition wrongly referenced a language text.
 
 ---
 
