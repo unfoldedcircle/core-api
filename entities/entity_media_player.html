@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e1c216ed.js";
+            window.path_to_searchindex_js = "../searchindex-ee3b2a47.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-2384133e.js"></script>
@@ -347,7 +347,7 @@ Multiple features can act on the same attribute.</p>
 <tr><td>media_position</td><td>media_position</td><td>number</td><td></td><td>Current media position in seconds.</td></tr>
 <tr><td></td><td>play_pause, stop</td><td></td><td></td><td></td></tr>
 <tr><td></td><td>fast_forward, rewind, seek</td><td></td><td></td><td></td></tr>
-<tr><td>media_position_updated_at</td><td>media_position</td><td>string</td><td>datetime (ISO 8601)</td><td>Optional timestamp when <code>media_position</code> was last updated. Requires integration support.</td></tr>
+<tr><td>media_position_updated_at</td><td>media_position</td><td>string</td><td>date-time (ISO 8601, UTC)</td><td>Time at which <code>media_position</code> was valid. See <a href="#media-position">media position</a>.</td></tr>
 <tr><td>media_id</td><td>media_type</td><td>string</td><td></td><td>The content ID of media being played.</td></tr>
 <tr><td>media_type</td><td>media_type</td><td>string</td><td><a href="#media-content-types">Media type</a></td><td>The content type of media being played.</td></tr>
 <tr><td>media_image_url</td><td>media_image_url</td><td>string</td><td></td><td>URL to retrieve the album art or an image representing what’s being played.</td></tr>
@@ -376,6 +376,65 @@ Multiple features can act on the same attribute.</p>
 </tbody>
 </table>
 </div>
+<h4 id="media-position"><a class="header" href="#media-position">Media position</a></h4>
+<p><code>media_position</code> is a snapshot: the position in seconds at one point in time. A driver does not have to send it every
+second. While the player is in state <code>PLAYING</code>, a client advances the shown position by itself, and stops doing so in
+every other state.</p>
+<p><code>media_position_updated_at</code> is the time at which that snapshot was taken. With it, a client also shows the right
+position when it receives the snapshot late: after the Remote wakes up from standby, after a reconnect, or when the
+user interface is started in the middle of a track.</p>
+<p>The attribute has a different clock on each side of the Remote:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>API</th><th>Clock</th><th>Presence</th></tr>
+</thead>
+<tbody>
+<tr><td>Integration-API</td><td>The host the driver is running on</td><td>Optional</td></tr>
+<tr><td>Core-API</td><td>The Remote</td><td>Always, when the entity has a <code>media_position</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>This applies to configured entities. The list of a driver’s available entities returns the attributes as the driver
+sent them.</p>
+<p>The Remote converts the value: the timestamp of a driver running on the Remote is kept, the timestamp of an external
+driver is converted with the clock difference the Remote learns from that driver’s <code>entity_change</code> events, and a
+position without a timestamp gets the time of its arrival. A timestamp which is not a date-time, or which lies after
+its arrival, is replaced by the arrival time. The value a Core-API client reads can therefore differ from the value
+the driver sent.</p>
+<h5 id="integration-drivers"><a class="header" href="#integration-drivers">Integration drivers</a></h5>
+<ul>
+<li>Format: <a href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a> date-time in UTC, preferably with milliseconds, for
+example <code>2025-03-18T07:30:00.000Z</code>. A UTC offset (<code>+00:00</code>) is accepted. A value without a time zone is read as UTC.</li>
+<li>Use the system clock of the host the driver is running on. If the device or service behind the driver reports the
+time of its position on its own clock, don’t forward that value: convert it to the driver’s clock, for example by
+subtracting the age of the position from the current time.</li>
+<li>Set it to the time the position was read from the device, not to the time the event is sent, if the two differ.</li>
+<li>Always send <code>media_position</code> and <code>media_position_updated_at</code> together, in the same <code>entity_change</code> event and in the
+<code>entity_states</code> response. A new position with the previous timestamp is treated as a position without a timestamp.</li>
+<li>Only change the timestamp when the position was read again. Don’t refresh it when another attribute changes, for
+example the volume: the position would be shown too far back.</li>
+<li>Don’t repeat a position which was not read again in an <code>entity_change</code> event without its timestamp: the Remote
+takes it as a new position, valid at its arrival. The <code>entity_states</code> response may repeat it.</li>
+<li>Send a new pair whenever the position no longer follows from the last one: when playback starts, pauses or resumes,
+after a seek, fast-forward or rewind, when a new media item starts, even if the position is <code>0</code> again, and when
+buffering ends. During continuous playback, further updates are optional. An update every 10 to 60 seconds corrects
+drift between the player and the Remote; faster updates only cost energy.</li>
+<li>Send the playback state in the same event as the pair if both changed.</li>
+<li>Keep the clock of the driver’s host synchronized (NTP). The Remote corrects a constant difference of an external
+driver’s clock, but a clock that jumps makes the shown position jump.</li>
+<li>Omit the attribute if the time of the position is not known. The Remote then uses the arrival time. Don’t send an
+estimated timestamp.</li>
+</ul>
+<h5 id="core-api-clients"><a class="header" href="#core-api-clients">Core-API clients</a></h5>
+<ul>
+<li>Format: RFC 3339 date-time in UTC with milliseconds, for example <code>2025-03-18T07:30:00.000Z</code>.</li>
+<li>The current position is <code>media_position + (now - media_position_updated_at)</code> while the state is <code>PLAYING</code>, limited
+to <code>0..media_duration</code>, where <code>now</code> is the Remote’s clock. In every other state it is <code>media_position</code>.</li>
+<li>A client running on the Remote can use the system clock. A client on another host, for example a web browser, has
+a clock of its own: it should take the time a position arrived as “now” for that position, treat a timestamp in the
+future as “now”, and count on its own monotonic clock from there.</li>
+</ul>
 <h3 id="states"><a class="header" href="#states">States</a></h3>
 <p>The entity <code>state</code> attribute holds the following values:</p>
 <div class="table-wrapper">
@@ -889,6 +948,7 @@ changes.</p>
 <tr><td>volume</td><td>Current volume.</td></tr>
 <tr><td>muted</td><td>Mute state.</td></tr>
 <tr><td>media_position</td><td>Current playback position.</td></tr>
+<tr><td>media_position_updated_at</td><td>Time at which <code>media_position</code> was valid, see <a href="#media-position">media position</a>.</td></tr>
 <tr><td>media_duration</td><td>Duration of current media.</td></tr>
 <tr><td>media_title</td><td>Current media title.</td></tr>
 <tr><td>media_artist</td><td>Current media artist.</td></tr>
