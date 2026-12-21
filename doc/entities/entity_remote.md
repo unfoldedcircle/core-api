@@ -6,12 +6,12 @@ A remote entity can send commands to a controllable device.
 
 ## Features
 
-| Name      | R | W  | Description                                                                                                                                          |
-|-----------|---|----|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| send_cmd  | ❌ | ✅  | Default feature of a remote entity. Always present, even if not specified.                                                                           |
-| stop_send | ❌ | ✅  | Support for the _press-and-hold_ mode.                                                                                                               |
-| on_off    | ✅ | ✅  | Remote has on and off commands.                                                                                                                      |
-| toggle    | ❌ | ✅  | Power toggle support. If there's no native support, the remote will use the current state of the remote to send the corresponding on or off command. |
+| Name           | R | W  | Description                                                                                                                                          |
+|----------------|---|----|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| send_cmd       | ❌ | ✅  | Default feature of a remote entity. Always present, even if not specified.                                                                           |
+| press_and_hold | ❌ | ✅  | Support for the _press-and-hold_ mode: `send_cmd` with the `press` parameter and the `stop_send` command.                                            |
+| on_off         | ✅ | ✅  | Remote has on and off commands.                                                                                                                      |
+| toggle         | ❌ | ✅  | Power toggle support. If there's no native support, the remote will use the current state of the remote to send the corresponding on or off command. |
 
 - R: readable
     - ✅ Feature has a readable attribute to retrieve the current or available values.
@@ -317,7 +317,7 @@ for the full message structure.
 |                   | delay      | Number       | Optional: delay in milliseconds between command repetitions. Default: driver-specific.                       |
 |                   | hold       | Number       | Optional: duration in milliseconds to hold the command before release. Defaults to 0 if not specified.       |
 |                   | press      | boolean      | Optional: indicates physical button press-and-hold mode (default: false), `delay` and `hold` can be ignored. |
-| stop_send         | command    | String(20)   | Stop an active `send_cmd` that is using the repeat or press options. TODO with command parameter?            |
+| stop_send         | command    | String(20)   | Stop an active `send_cmd` with the `press` option: command identifier of the released button.                |
 | send_cmd_sequence | sequence   | String array | Command list. Same defaults are used as for the `send_cmd` command.                                          |
 |                   | repeat     | Number       | Optional: how many times each command shall be repeated.                                                     |
 |                   | delay      | Number       | Optional: delay in milliseconds between commands.                                                            |
@@ -366,10 +366,13 @@ Implementation notes:
 To have better support for long button presses by a user, the `send_cmd` is enhanced with an additional flag, and once
 the button is released the `stop_send` request is sent to the integration driver.
 
+The press mode is only used for a remote-entity with the `press_and_hold` feature. Without this feature, a long button
+press is sent in the normal repeat mode, without the `press` parameter and without a `stop_send` request.
+
 - Long button presses on the Remote will trigger continuous `send_cmd` requests with the `press: true` parameter set.
     - The `repeat` parameter is still set to a value of >= 3 to maintain backward compatibility.
     - The `delay` and `hold` parameters can be ignored.
-- Once the button is released, a `stop_send` request is sent.
+- Once the button is released, a `stop_send` request with the `command` of the released button is sent.
 
 Implementation notes:
 - **MANDATORY stop conditions:** Integration drivers MUST immediately terminate press-and-hold operations when:

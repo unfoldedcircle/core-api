@@ -2057,7 +2057,7 @@ components:
                 type: string
                 enum:
                   - send_cmd
-                  - send_cmd_stop
+                  - press_and_hold
                   - on_off
                   - toggle
             options:
