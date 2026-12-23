@@ -374,6 +374,15 @@ within that entity. This ensures that it can be reused in subsequent `play_media
 calls. Integrations may use either one of the pre-defined semantic content types (see [Media Content Types](#media-content-types))
 or provider-specific URIs for `media_type`, as long as values are stable and reused consistently.
 
+The maximum length of a `media_id` is 2048 characters, and 255 characters for `media_type`. The same limits apply to the
+`browse_media`, `search_media` and `play_media` parameters.
+
+- If the `media_id` of a single item in a browse or search response is too long, the Remote rejects the whole response
+  and the client receives an error. Integrations should omit such items.
+- Use short identifiers whenever possible. They are sent for every item in a response, and are stored in activities and
+  button mappings.
+- Remote firmware 2.15.0 and older only supports a `media_id` with up to 255 characters.
+
 Certain media providers may not support stable identifiers, but the integration might be able to use a workaround
 generating stable identifiers on the client side. The `stable_ids` parameter is a hint that the client really requires
 stable media identifiers in the returned `media_id` and `media_type` fields, because the identifier won't be used right
