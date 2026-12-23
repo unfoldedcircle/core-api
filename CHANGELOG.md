@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Added
+- Integration-API: text codes for error responses in `msg_data.code` (`errorCode` schema). A text code refines the
+  status code; a client that doesn't know one acts on the status code. Generic codes such as `BAD_REQUEST`,
+  `NOT_FOUND` and `SERVICE_UNAVAILABLE`, and finer reasons for status 503: `DEVICE_UNREACHABLE`,
+  `DEVICE_UNAUTHORIZED` and `ENTITIES_LOADING`. `get_available_entities` and `get_entity_states` can be answered with
+  such a `result` while a driver doesn't know its entities yet.
 - User guide with the support center articles about web views and the supported icon and image formats
   (`doc/user-guide`).
 - Integration-API driver setup flow:
