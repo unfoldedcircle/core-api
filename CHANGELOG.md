@@ -90,6 +90,7 @@ _Changes in the next release_
 
 ### Changed
 - Integration-API version 0.20.1.
+- Voice assistant entity: clarified that a voice command ends with either a `finished` or an `error` event, not both.
 - Core APIs: resetting all settings (`DELETE /cfg`, `reset_configuration`) requires the `admin` scope.
 
 ### Fixed

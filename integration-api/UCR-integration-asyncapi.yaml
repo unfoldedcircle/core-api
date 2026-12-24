@@ -871,6 +871,9 @@ components:
       description: |
         The `assistant_event` message must be emitted by the integration driver to start the audio
         stream and for providing optional feedback about the voice command processing and outcome.
+
+        A voice command ends with exactly one event, either `finished` or `error`. An `error` event is not followed by
+        a `finished` event.
       tags:
         - name: event
       payload:
