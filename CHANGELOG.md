@@ -94,10 +94,9 @@ _Changes in the next release_
   Integration-API. Supported in Remote firmware 2.15.0 and newer.
 
 ### Changed
-- Integration-API version 0.20.1.
+- Voice assistant entity: clarified that a voice command ends with either a `finished` or an `error` event, not both.
 - Media-player entity: the maximum length of a `media_id` is increased from 255 to 2048 characters for media browsing,
   searching and the `play_media` command. Remote firmware 2.15.0 and older only supports 255 characters.
-  Integration-API version 0.21.2.
 - Core APIs: resetting all settings (`DELETE /cfg`, `reset_configuration`) requires the `admin` scope.
 
 ### Fixed
