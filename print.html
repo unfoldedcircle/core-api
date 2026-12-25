@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ee3b2a47.js";
+            window.path_to_searchindex_js = "searchindex-798fdd3b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-2384133e.js"></script>
@@ -3530,6 +3530,15 @@ browsing.</p>
 within that entity. This ensures that it can be reused in subsequent <code>play_media</code>, <code>browse_media</code> and <code>search_media</code>
 calls. Integrations may use either one of the pre-defined semantic content types (see <a href="#media-content-types">Media Content Types</a>)
 or provider-specific URIs for <code>media_type</code>, as long as values are stable and reused consistently.</p>
+<p>The maximum length of a <code>media_id</code> is 2048 characters, and 255 characters for <code>media_type</code>. The same limits apply to the
+<code>browse_media</code>, <code>search_media</code> and <code>play_media</code> parameters.</p>
+<ul>
+<li>If the <code>media_id</code> of a single item in a browse or search response is too long, the Remote rejects the whole response
+and the client receives an error. Integrations should omit such items.</li>
+<li>Use short identifiers whenever possible. They are sent for every item in a response, and are stored in activities and
+button mappings.</li>
+<li>Remote firmware 2.15.0 and older only supports a <code>media_id</code> with up to 255 characters.</li>
+</ul>
 <p>Certain media providers may not support stable identifiers, but the integration might be able to use a workaround
 generating stable identifiers on the client side. The <code>stable_ids</code> parameter is a hint that the client really requires
 stable media identifiers in the returned <code>media_id</code> and <code>media_type</code> fields, because the identifier won’t be used right
