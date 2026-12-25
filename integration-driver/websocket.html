@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-798fdd3b.js";
+            window.path_to_searchindex_js = "../searchindex-0ee40160.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-2384133e.js"></script>
@@ -251,6 +251,10 @@ connections and handle the standby events from the remote.</p>
 <h3 id="error-handling"><a class="header" href="#error-handling">Error Handling</a></h3>
 <ul>
 <li>All response messages include a status code property.<br>This code corresponds to the standard http status codes as main success / error indication.</li>
+<li>An error response can carry a text code in <code>msg_data.code</code>, for example <code>DEVICE_UNREACHABLE</code>. The text code refines
+the status code: each text code belongs to one status code. A client that doesn’t know a text code acts on the status
+code. The known codes are listed in the <code>errorCode</code> schema of the AsyncAPI definition; new codes can be added at any
+time.</li>
 </ul>
 <p><strong>TODO</strong> <em>Disconnection standard status code in WebSockets: <a href="https://tools.ietf.org/html/rfc6455#section-7.4">rfc6455</a></em></p>
 
