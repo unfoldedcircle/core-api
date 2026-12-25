@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Added
+- Integration-API: text codes for error responses in `msg_data.code` (`errorCode` schema). A text code refines the
+  status code; a client that doesn't know one acts on the status code. Generic codes such as `BAD_REQUEST`,
+  `NOT_FOUND` and `SERVICE_UNAVAILABLE`, and finer reasons for status 503: `DEVICE_UNREACHABLE`,
+  `DEVICE_UNAUTHORIZED` and `ENTITIES_LOADING`. `get_available_entities` and `get_entity_states` can be answered with
+  such a `result` while a driver doesn't know its entities yet.
 - User guide with the support center articles about web views and the supported icon and image formats
   (`doc/user-guide`).
 - Integration-API driver setup flow:
@@ -89,8 +94,9 @@ _Changes in the next release_
   Integration-API. Supported in Remote firmware 2.15.0 and newer.
 
 ### Changed
-- Integration-API version 0.20.1.
 - Voice assistant entity: clarified that a voice command ends with either a `finished` or an `error` event, not both.
+- Media-player entity: the maximum length of a `media_id` is increased from 255 to 2048 characters for media browsing,
+  searching and the `play_media` command. Remote firmware 2.15.0 and older only supports 255 characters.
 - Core APIs: resetting all settings (`DELETE /cfg`, `reset_configuration`) requires the `admin` scope.
 
 ### Fixed

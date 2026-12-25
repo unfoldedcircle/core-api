@@ -8,7 +8,7 @@ asyncapi: 2.2.0
 id: 'urn:com:unfoldedcircle:integration'
 info:
   title: Remote Two/3 WebSocket Integration API
-  version: '0.21.1'
+  version: '0.21.2'
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -221,7 +221,7 @@ components:
             msg: result
             code: 400
             msg_data:
-              code: "INV_ARGUMENT"
+              code: "BAD_REQUEST"
               message: "Invalid argument. Foo must be a positive number."
       tags:
         - name: required
@@ -503,6 +503,10 @@ components:
         embedded editor of the remote UI.
         
         With the optional filter, only entities of a given type can be requested.
+
+        A driver that doesn't know its entities yet, for example a hub driver that is still connecting to its hub,
+        answers with a `result` message with status code `503` and a text code such as `ENTITIES_LOADING`,
+        `DEVICE_UNREACHABLE` or `DEVICE_UNAUTHORIZED` in place of `available_entities`. See `errorCode`.
       tags:
         - name: entity
         - name: required
@@ -674,6 +678,10 @@ components:
         advisable to use dirty flags in the integration driver if there are a lot of entities, and only return the
         changed data.
         
+        A driver that doesn't know its entities yet answers with a `result` message with status code `503` and a text
+        code such as `ENTITIES_LOADING`, `DEVICE_UNREACHABLE` or `DEVICE_UNAUTHORIZED` in place of `entity_states`.
+        See `errorCode`.
+
         ⚠️ Future change announcement: this request will be enhanced with a `force` flag (or the like) to signal that
         all entity states are required, and no data should be suppressed. This will happen for example after the
         remote is restarted.
@@ -1546,6 +1554,7 @@ components:
                 media_id:
                   description: Optional media content ID to restrict browsing. Integration dependent.
                   type: string
+                  maxLength: 2048
                 media_type:
                   description: |
                     Optional media content type to restrict browsing.
@@ -1582,6 +1591,7 @@ components:
                 media_id:
                   description: Optional media container to scope the search. Integration dependent.
                   type: string
+                  maxLength: 2048
                 media_type:
                   description: |
                     Optional media content type to restrict browsing.
@@ -1660,12 +1670,58 @@ components:
       type: object
       properties:
         code:
-          type: string
+          $ref: '#/components/schemas/errorCode'
         message:
+          description: Error description for developers. It is not shown to the user.
           type: string
       required:
         - code
         - message
+
+    errorCode:
+      description: |
+        Text code of an error response, in upper snake case. It refines the status code `code` of the response
+        message: each text code is sent with one status code only. A client that doesn't know a text code acts on the
+        status code. Further codes can be added without a new API version, so a client must accept any string.
+
+        Generic codes, valid in the `result` of any request:
+
+        | Code                  | Status | Meaning                                                   |
+        |-----------------------|--------|-----------------------------------------------------------|
+        | `BAD_REQUEST`         | 400    | The request or its `msg_data` is not valid.               |
+        | `UNAUTHORIZED`        | 401    | The client has not authenticated.                         |
+        | `NOT_FOUND`           | 404    | What the request names does not exist.                    |
+        | `TIMEOUT`             | 408    | The device did not answer in time.                        |
+        | `CONFLICT`            | 409    | The request conflicts with one that is running.           |
+        | `INTERNAL_ERROR`      | 500    | The driver failed for another reason.                     |
+        | `NOT_IMPLEMENTED`     | 501    | The driver or the entity does not support the request.    |
+        | `SERVICE_UNAVAILABLE` | 503    | Not available at the moment, without a finer reason.      |
+
+        Finer reasons for status 503, valid in the `result` of `get_available_entities`, `get_entity_states`,
+        `entity_command`, `browse_media` and `search_media`:
+
+        | Code                  | Meaning                                                                               |
+        |-----------------------|---------------------------------------------------------------------------------------|
+        | `DEVICE_UNREACHABLE`  | The driver cannot reach the device or hub behind the request.                         |
+        | `DEVICE_UNAUTHORIZED` | The device or hub refused the credentials of the driver: the user has to set the driver up again. Not `401`, which is about the credentials of the client. |
+        | `ENTITIES_LOADING`    | The driver is connecting to its hub or reading its entities: they are not known yet. The client may ask again. |
+      anyOf:
+        - type: string
+          enum:
+            - BAD_REQUEST
+            - UNAUTHORIZED
+            - NOT_FOUND
+            - TIMEOUT
+            - CONFLICT
+            - INTERNAL_ERROR
+            - NOT_IMPLEMENTED
+            - SERVICE_UNAVAILABLE
+            - DEVICE_UNREACHABLE
+            - DEVICE_UNAUTHORIZED
+            - ENTITIES_LOADING
+        - type: string
+      examples:
+        - DEVICE_UNREACHABLE
 
     connectEvent:
       description: |
@@ -2488,7 +2544,7 @@ components:
             Unique identifier of the media item. Integration dependent.
             Use an empty value only for special non-playable media items, for example, a root directory in a media library or search result.
           type: string
-          maxLength: 255
+          maxLength: 2048
         title:
           description: Display name.
           type: string
