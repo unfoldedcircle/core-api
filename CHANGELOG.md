@@ -56,6 +56,12 @@ _Changes in the next release_
 - Sensor entity: new device classes `timestamp`, `date` and `duration` for date, time and time span values, which are
   formatted by the UI.
 - Media browsing and searching ([feature-and-bug-tracker#70](https://github.com/unfoldedcircle/feature-and-bug-tracker/issues/70)).
+- Media-player entity: speaker groups for synchronous playback. New `grouping`, `group_volume` and `group_mute` features
+  with their commands, and the attributes `group_members`, `group_candidates`, `group_volume` and `group_muted`. Group
+  members do not have to be configured on the Remote. See
+  [speaker groups](doc/entities/entity_media_player.md#speaker-groups).
+- Media-player entity: new `transfer_playback` feature and command to move the playback of one player to another, and the
+  attribute `transfer_sources`. See [playback transfer](doc/entities/entity_media_player.md#playback-transfer).
 - Asynchronous backup export and restore jobs.
 - Custom integrations support in backup export and restore operations.
 - [Web View Entity](doc/entities/entity_webview.md) support (`webview`) to show a web page on the Remote, provided by
