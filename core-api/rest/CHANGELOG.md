@@ -10,11 +10,14 @@ This section contains unreleased changes which will be part of an upcoming relea
 
 ---
 
-## 0.63.0
+## 0.64.0
 ### Added
 - Command parameter type `entity_list` (`EntityCmdParamEntityList`) in the entity command metadata of
   `/cfg/entity/commands`: a list of entity identifiers, used for the `group_members` parameter of the new media player
   `join`, `unjoin` and `set_group` commands. See [speaker groups](../../doc/entities/entity_media_player.md#speaker-groups).
+- Command parameter type `entity` (`EntityCmdParamEntity`): the identifier of another entity, used for the `source`
+  parameter of the new media player `transfer_playback` command. See
+  [playback transfer](../../doc/entities/entity_media_player.md#playback-transfer).
 
 ## 0.62.0
 ### Added
