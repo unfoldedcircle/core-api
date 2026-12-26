@@ -849,11 +849,12 @@ response.
   commands act on the player itself. A button can always use the group volume commands.
 - `group_muted` is only `true` if all players which can be muted are muted.
 - The Remote does not calculate these values. If a system has no group volume, the integration driver can provide it.
-  Recommended: the group volume is the volume of the loudest member which is switched on. A change moves every member
-  proportionally, so that all members are at 0 when the group is at 0, and at 100 when the group is at 100.
+  Recommended: the group volume is the volume of the loudest member which is switched on. A change multiplies the
+  volume of every member by the same factor, limited to 100: 40 and 20 become 80 and 40. All members are at 0 when the
+  group is at 0. When the group is at 100, only the loudest member is at 100.
 - A calculated group volume keeps the balance of the members: calculate every change from the volumes before the first
-  one, until a member is changed on its own or the group changes. Calculated from the current volumes, the balance is
-  lost: 8 and 4 become 4 and 2, and then 8 and 6.
+  one, until a member is changed on its own or the group changes. Calculated from the current, rounded volumes,
+  the balance is lost: 8 and 4 become 1 and 1, and then 8 and 8. After 0, there is no balance left at all.
 - Players without a volume level, which can only be adjusted up and down, are not part of the calculated group volume.
   `group_volume_up` and `group_volume_down` adjust them as well. If no player of the group has a volume level, the
   integration driver does not send the `group_volume` attribute, and answers the `group_volume` command with code `400`
