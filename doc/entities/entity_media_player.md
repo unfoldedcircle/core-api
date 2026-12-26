@@ -829,7 +829,8 @@ one.
 
 - `group_members`: required, a list of 0 to 32 entity identifiers. Afterwards the group consists of the player the
   command is sent to and the given players. All other members leave.
-- With an empty list the player plays alone.
+- With an empty list the player plays alone. If it is the group leader, it keeps its playback and the other members
+  leave. If it follows a group leader, only this player leaves, and the others stay grouped.
 - The playback continues if the group leader stays in the group. Otherwise the leader leaves as with `unjoin`.
 - For a permanent group, the given players are its new speakers.
 - The integration driver answers with code `400` and the text code `BAD_REQUEST` if the list leaves out a `fixed` member.
@@ -866,7 +867,8 @@ listening in another room. The feature is independent of the `grouping` feature.
 
 - `source`: optional, the entity identifier of the player whose playback is moved. Without it, the integration driver
   takes a player which is playing. If there is none, it answers with code `400` and the text code `BAD_REQUEST`.
-- The queue and the position move to this player and replace its own playback. The source stops.
+- The queue and the position move to this player and replace its own playback. The source no longer plays. It may keep a
+  copy of its queue.
 - This player continues to play if the source was playing.
 - If this player follows a group leader, it leaves that group first.
 
