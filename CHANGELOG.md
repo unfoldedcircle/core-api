@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Added
+- Integration-API: text codes for error responses in `msg_data.code` (`errorCode` schema). A text code refines the
+  status code; a client that doesn't know one acts on the status code. Generic codes such as `BAD_REQUEST`,
+  `NOT_FOUND` and `SERVICE_UNAVAILABLE`, and finer reasons for status 503: `DEVICE_UNREACHABLE`,
+  `DEVICE_UNAUTHORIZED` and `ENTITIES_LOADING`. `get_available_entities` and `get_entity_states` can be answered with
+  such a `result` while a driver doesn't know its entities yet.
 - User guide with the support center articles about web views and the supported icon and image formats
   (`doc/user-guide`).
 - Integration-API driver setup flow:
@@ -34,6 +39,10 @@ _Changes in the next release_
   - Add query parameter to resource type endpoint to filter items.
   - New `sensor` widget for the activity user interface.
 - Media-player entity: new attribute `media_position_updated_at`.
+  - Integration-API: optional, on the clock of the driver's host. Guidance for integration drivers on when to send a
+    new position and timestamp.
+  - Core-API: on the Remote's clock, always present with `media_position`. The Remote converts the timestamp of an
+    external driver and sets the arrival time for a position without a timestamp.
 - Dock 3 external port configuration.
 - Voice Assistant support.
 - Select Entity support.
@@ -89,7 +98,9 @@ _Changes in the next release_
   Integration-API. Supported in Remote firmware 2.15.0 and newer.
 
 ### Changed
-- Integration-API version 0.20.1.
+- Voice assistant entity: clarified that a voice command ends with either a `finished` or an `error` event, not both.
+- Media-player entity: the maximum length of a `media_id` is increased from 255 to 2048 characters for media browsing,
+  searching and the `play_media` command. Remote firmware 2.15.0 and older only supports 255 characters.
 - Core APIs: resetting all settings (`DELETE /cfg`, `reset_configuration`) requires the `admin` scope.
 
 ### Fixed
@@ -98,6 +109,8 @@ _Changes in the next release_
 - Integration-API: describe `name` of the driver version (`driverVersion`): the English friendly name of the driver.
 - Remote entity: document the value ranges of the `repeat`, `delay` and `hold` parameters of `send_cmd` and
   `send_cmd_sequence`.
+- Remote entity: `repeat` of `send_cmd_sequence` repeats the whole sequence (`A B A B`), not each command. The
+  documentation said "how many times each command shall be repeated", which reads as `A A B B`.
 - Integration-API media browsing and search: `limit` in the `pagination` of a response is the number of returned items,
   as in the AsyncAPI definition and the Remote implementation, not the page size. A request asks for at most 100
   items per page.
@@ -108,6 +121,8 @@ _Changes in the next release_
 - Light entity: the `brightness` parameter of the `on` command is 0..255, not a percentage value.
 - Integration-API: the sensor entity option `custom_unit` is a plain text, as in the sensor entity documentation and
   the Remote implementation. The AsyncAPI definition wrongly referenced a language text.
+- Integration-API: `media_position_updated_at` is a media-player attribute, not a feature. It was wrongly listed in
+  the media-player features of the AsyncAPI definition.
 
 ---
 
