@@ -2392,6 +2392,7 @@ components:
                   - grouping
                   - group_volume
                   - group_mute
+                  - transfer_playback
             options:
               type: object
               properties:
@@ -2524,7 +2525,7 @@ components:
 
     GroupMember:
       description: |
-        🚧 A player in the `group_members` and `group_candidates` attributes of a media player entity.
+        🚧 A player in the `group_members`, `group_candidates` and `transfer_sources` attributes of a media player entity.
 
         See [speaker groups](https://github.com/unfoldedcircle/core-api/blob/main/doc/entities/entity_media_player.md#speaker-groups)
         for more information.

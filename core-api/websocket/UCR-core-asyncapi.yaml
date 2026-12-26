@@ -6,7 +6,7 @@ asyncapi: 2.6.0
 id: urn:com:unfoldedcircle:core
 info:
   title: Remote Two/3 WebSocket Core-API
-  version: 0.56.0
+  version: 0.57.0
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues

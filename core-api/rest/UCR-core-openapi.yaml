@@ -6,7 +6,7 @@ openapi: 3.1.1
 info:
   title: Remote Two/3 REST Core-API
   summary: REST Core-API for Remote Two/3
-  version: 0.63.0
+  version: 0.64.0
   contact:
     name: API Support
     url: https://github.com/unfoldedcircle/core-api/issues
@@ -8229,8 +8229,8 @@ paths:
 
         The metadata is defined per entity type and doesn't refer to a specific entity. Some parameters load their limits
         or selection lists from the entity the command is configured for, see `limits` in `EntityCmdParamNumber` and
-        `items` in `EntityCmdParamSelection`. A parameter can also be a list of other entities, see
-        `EntityCmdParamEntityList`.
+        `items` in `EntityCmdParamSelection`. A parameter can also be another entity or a list of other entities, see
+        `EntityCmdParamEntity` and `EntityCmdParamEntityList`.
 
         The commands available for a specific entity can be retrieved with the WebSocket `get_entity_commands` message.
       operationId: getEntityCommandMetadata
@@ -19730,6 +19730,7 @@ components:
             - enum
             - selection
             - entity_list
+            - entity
         optional:
           description: Parameter is optional.
           type: boolean
@@ -19973,6 +19974,36 @@ components:
           feature: grouping
           min: 1
           max: 32
+    EntityCmdParamEntity:
+      type: object
+      description: |
+        Entity identifier as parameter value, for a command which refers to one other entity.
+
+        The command metadata is defined per entity type and doesn't refer to a specific entity. The entity is given by the
+        client context, e.g. the target entity of a button mapping, a UI item or a sequence step.
+
+        The entity must belong to the same integration as the target entity, and cannot be the target entity itself. It
+        doesn't have to be a configured entity. For the `source` parameter of the media player `transfer_playback` command,
+        a client offers the players in the `transfer_sources` attribute of the target entity.
+      allOf:
+        - $ref: '#/components/schemas/EntityCmdParamCommon'
+        - properties:
+            entity_type:
+              description: Entity type of the entity.
+              $ref: '#/components/schemas/EntityType'
+            feature:
+              description: Feature the entity must have, e.g. `transfer_playback` for a media player entity.
+              type: string
+          required:
+            - entity_type
+      examples:
+        - name:
+            en: Source player
+          param: source
+          type: entity
+          optional: true
+          entity_type: media_player
+          feature: transfer_playback
     EntityCommandMetadata:
       type: object
       properties:
@@ -20004,6 +20035,7 @@ components:
               - $ref: '#/components/schemas/EntityCmdParamEnum'
               - $ref: '#/components/schemas/EntityCmdParamSelection'
               - $ref: '#/components/schemas/EntityCmdParamEntityList'
+              - $ref: '#/components/schemas/EntityCmdParamEntity'
             discriminator:
               propertyName: type
               mapping:
@@ -20013,6 +20045,7 @@ components:
                 enum: '#/components/schemas/EntityCmdParamEnum'
                 selection: '#/components/schemas/EntityCmdParamSelection'
                 entity_list: '#/components/schemas/EntityCmdParamEntityList'
+                entity: '#/components/schemas/EntityCmdParamEntity'
       required:
         - id
         - cmd_id
