@@ -798,7 +798,7 @@ The Home Assistant media player maps to the `grouping` feature: `GROUPING`, `gro
   example when a player appears, disappears or is renamed.
 
 The Remote keeps at most 32 group members, 64 group candidates and 64 characters of a name. Longer lists and names are
-cut. These limits may change.
+cut.
 
 #### Group Commands
 
@@ -880,7 +880,7 @@ listening in another room. The feature is independent of the `grouping` feature.
 - Only players which have a playback of their own, not the players which follow a group leader. The list does not contain
   the entity itself.
 - The integration driver sends the list again when it changes, for example when a player starts or ends a playback.
-- The Remote keeps at most 64 players. This limit may change.
+- The Remote keeps at most 64 players.
 
 #### Players Which Are Not Configured
 
