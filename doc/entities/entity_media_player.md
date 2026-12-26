@@ -851,6 +851,9 @@ response.
 - The Remote does not calculate these values. If a system has no group volume, the integration driver can provide it.
   Recommended: the group volume is the volume of the loudest member which is switched on. A change moves every member
   proportionally, so that all members are at 0 when the group is at 0, and at 100 when the group is at 100.
+- A calculated group volume keeps the balance of the members: calculate every change from the volumes before the first
+  one, until a member is changed on its own or the group changes. Calculated from the current volumes, the balance is
+  lost: 8 and 4 become 4 and 2, and then 8 and 6.
 - Players without a volume level, which can only be adjusted up and down, are not part of the calculated group volume.
   `group_volume_up` and `group_volume_down` adjust them as well. If no player of the group has a volume level, the
   integration driver does not send the `group_volume` attribute, and answers the `group_volume` command with code `400`
