@@ -993,8 +993,8 @@ Specify a sound mode value contained in the `sound_mode_list` attribute array.
 
 #### Press-and-hold command
 
-Requires the `press_and_hold` feature, see [held buttons](held-buttons.md). The request is repeated about every
-100-200ms (with an increasing `id`) while the button is held:
+Requires the `press_and_hold` feature, see [held buttons](held-buttons.md). The request is repeated (with an increasing
+`id`) while the button is held, see [timing](held-buttons.md#timing):
 
 ```json
 {

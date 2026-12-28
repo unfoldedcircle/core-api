@@ -605,7 +605,7 @@ Remote-entity examples of received `entity_command` WebSocket messages in an int
 }
 ```
 
-The above command will be repeated about every 100-200ms (with an increasing `id`).
+The above command is repeated (with an increasing `id`) while the button is held, see [timing](held-buttons.md#timing).
 
 Once the button is released, the `stop_send` request is sent:
 
