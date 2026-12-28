@@ -71,11 +71,10 @@ for a command of the media-player features as well as for a simple command. Uppe
 | Name        | Commands                                                                                                                                                                                          |
 |-------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Contains    | `MUTE`, `TOGGLE`                                                                                                                                                                                  |
-| Starts with | `APP_`, `INPUT_`, `MODE_`                                                                                                                                                                         |
+| Starts with | `APP_`, `INPUT_`, `MODE_`, `DIGIT_`                                                                                                                                                               |
 | Ends with   | `_LONG`                                                                                                                                                                                           |
 | Playback    | `PLAY_PAUSE`, `PLAY`, `PAUSE`, `STOP`, `NEXT`, `PREVIOUS`, `RECORD`, `MY_RECORDINGS`, `LIVE`, `EJECT`, `OPEN_CLOSE`, `AUDIO_TRACK`, `SUBTITLE`, `CLEAR_PLAYLIST`                                  |
-| Navigation  | `CURSOR_ENTER`, `HOME`, `BACK`, `EXIT`, `MENU`, `CONTEXT_MENU`, `GUIDE`, `INFO`, `SETTINGS`                                                                                                       |
-| Digits      | `DIGIT_0` ... `DIGIT_9`                                                                                                                                                                           |
+| Navigation  | `CURSOR_ENTER`, `ENTER`, `OK`, `SELECT`, `HOME`, `BACK`, `EXIT`, `MENU`, `CONTEXT_MENU`, `GUIDE`, `INFO`, `SETTINGS`                                                                              |
 | Colors      | `FUNCTION_RED`, `FUNCTION_GREEN`, `FUNCTION_YELLOW`, `FUNCTION_BLUE`, `RED`, `GREEN`, `YELLOW`, `BLUE`                                                                                            |
 
 All other commands without parameters repeat, for example `volume_up`, `cursor_left`, `channel_down`, `fast_forward`,
