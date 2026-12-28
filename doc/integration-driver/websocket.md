@@ -94,6 +94,10 @@ connections and handle the standby events from the remote.
 
 - All response messages include a status code property.  
   This code corresponds to the standard http status codes as main success / error indication.
+- An error response can carry a text code in `msg_data.code`, for example `DEVICE_UNREACHABLE`. The text code refines
+  the status code: each text code belongs to one status code. A client that doesn't know a text code acts on the status
+  code. The known codes are listed in the `errorCode` schema of the AsyncAPI definition; new codes can be added at any
+  time.
 
 **TODO** _Disconnection standard status code in WebSockets: [rfc6455](https://tools.ietf.org/html/rfc6455#section-7.4)_
 

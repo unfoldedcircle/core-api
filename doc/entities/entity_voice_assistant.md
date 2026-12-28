@@ -200,7 +200,7 @@ in protocol buffer format (see [protobuf messages](../../integration-api/ucr_int
 
 - The confirmation message must be sent within 2 seconds, or the user interface might abort the command.
 - If the integration already knows that it can't process voice commands, it needs to send a negative response.
-- The integration must send the `start` event with the provided `session_id`, when it is ready to receive the audio stream.
+- The integration must send the `ready` event with the provided `session_id`, when it is ready to receive the audio stream.
 - The audio stream is stopped if an `error` event is sent by the integration.
 
 Example:
@@ -270,6 +270,16 @@ feedback about the voice command processing and outcome.
 | finished        |           |        | Voice processing finished.                                     |
 | error           | code      | string | Processing error while sending or processing the audio stream. |
 |                 | message   | string |                                                                |
+
+A voice command ends with exactly one event, either `finished` or `error`:
+
+- `finished`: the command was processed. This includes an assistant that answered that it couldn't perform the action:
+  send a `text_response` with `success: false`, followed by `finished`.
+- `error`: the command could not be processed. Do not send `finished` after an `error`: the `error` event already ends
+  the session and stops the audio stream.
+
+Do not send any further events for the session afterwards. If the voice assistant reports both an error and the end of
+its processing, only send the `error` event.
 
 Supported audio mime types for the `speech_response` event:
 - `audio/mpeg`
@@ -353,7 +363,7 @@ The `session_id` is used to identify the audio stream.
     "session_id": 8,
     "data": {
       "url": "https://smart.home/api/tts_proxy/6ZZGII-UgUfEEI8CbH1TNg.mp3",
-      "media_type": "audio/mpeg"
+      "mime_type": "audio/mpeg"
     }
   }
 }
