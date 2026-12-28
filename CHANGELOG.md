@@ -16,6 +16,7 @@ _Changes in the next release_
   - Both receive the new `stop_send` command once the button is released.
   - New page [held buttons](doc/entities/held-buttons.md): what a driver receives for a held button with and without the
     feature, and which commands are only sent once.
+  - The maximum length of a simple command of a remote-entity is increased from 20 to 60 characters.
 - Integration-API: text codes for error responses in `msg_data.code` (`errorCode` schema). A text code refines the
   status code; a client that doesn't know one acts on the status code. Generic codes such as `BAD_REQUEST`,
   `NOT_FOUND` and `SERVICE_UNAVAILABLE`, and finer reasons for status 503: `DEVICE_UNREACHABLE`,

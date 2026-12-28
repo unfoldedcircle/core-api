@@ -52,7 +52,7 @@ Optional features of the remote entity.
 
 | Name            | Type   | Values              | Default | Description                                                                                                                       |
 |-----------------|--------|---------------------|---------|-----------------------------------------------------------------------------------------------------------------------------------|
-| simple_commands | array  | string(20)          | []      | Optional list of supported commands. If not provided, the integration driver has to document the available commands for the user. |
+| simple_commands | array  | string(60)          | []      | Optional list of supported commands. If not provided, the integration driver has to document the available commands for the user. |
 | button_mapping  | array  | DeviceButtonMapping | []      | Optional command mapping for the physical buttons.                                                                                |
 | user_interface  | object | UserInterface       | {}      | Optional user interface definition for the supported commands.                                                                    |
 
@@ -75,7 +75,7 @@ comparable to the simple commands in the media-player entity, with fewer naming 
 
 Restrictions:
 - A command name may not include whitespace characters.
-- The maximum length of a command name is 20 characters.
+- The maximum length of a command name is 60 characters.
 - A command name may not be any of the defined `cmd_id` commands: on, off, toggle, send_cmd, send_cmd_sequence.
 - Commands cannot have any further parameters. For example, it's not possible to have a `switch_channel` command with
   the channel number as parameter.
@@ -357,7 +357,7 @@ for the full message structure.
 - The `command` and `sequence` parameters will either contain a simple command (if specified in entity options) or a
   free-form command. Integration drivers are responsible for verifying and validating commands.
 - A command name may not include whitespace characters.
-- The maximum length of a command name is 20 characters.
+- The maximum length of a command name is 60 characters.
 - A command name may not be any of the defined `cmd_id` commands: on, off, toggle, send_cmd, stop_send, send_cmd_sequence
 - If no `delay` parameter is included, the integration driver has to choose an appropriate delay based on the command
   and controlled device.
