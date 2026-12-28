@@ -14,11 +14,11 @@ The sensor entity has no features.
 
 ### Attributes
 
-| Attribute | Type                   | Values            | Description                                                                          |
-|-----------|------------------------|-------------------|--------------------------------------------------------------------------------------|
-| state     | enum                   | [States](#states) | Optional state of the sensor.                                                        |
+| Attribute | Type                   | Values            | Description                                                                           |
+|-----------|------------------------|-------------------|---------------------------------------------------------------------------------------|
+| state     | enum                   | [States](#states) | Optional state of the sensor.                                                         |
 | value     | number / string / null |                   | The native measurement value of the sensor. `null`: no value, e.g. while unavailable. |
-| unit      | string                 |                   | Optional unit of the `value` if no default unit is set.                              |
+| unit      | string                 |                   | Optional unit of the `value`. Replaces `custom_unit` and the default unit.            |
 
 The `unit` attribute can be specified in the `entity_change` event and takes precedence over the associated default unit
 in the `device_class` or the specified `custom_unit` in the options.
