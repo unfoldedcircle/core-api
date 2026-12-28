@@ -25,7 +25,9 @@ _Changes in the next release_
   - Rejected user input can be corrected in place (`state: WAIT_USER_ACTION` with `error: INVALID_INPUT`) instead of
     failing the whole setup.
   - New optional `language` in `setup_driver`, so a driver can answer in the user interface language only.
-  - Requires a Remote reporting API version `0.19.0` or newer; drivers using the new values declare `min_core_api`.
+  - Requires a Remote reporting API version `0.55.1` or newer. A driver requiring the new error codes should
+    declare this version in `min_core_api`. This is not yet checked at the moment, but a future release of the Remote
+    core or the integration libraries will refuse the connection.
 - Readiness check for activity and macro sequences.
 - Bluetooth HID peripheral support.
 - Custom integration installation. 
