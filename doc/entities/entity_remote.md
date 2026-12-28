@@ -399,22 +399,19 @@ Implementation notes:
 To have better support for long button presses by a user, the `send_cmd` is enhanced with an additional flag, and once
 the button is released the `stop_send` request is sent to the integration driver.
 
-The press mode is only used for a remote-entity with the `press_and_hold` feature. Without this feature, a long button
-press is sent in the normal repeat mode, without the `press` parameter and without a `stop_send` request.
+The press mode is only used for a remote-entity with the `press_and_hold` feature. Without this feature, a held button
+is sent in the normal repeat mode, without the `press` parameter and without a `stop_send` request, or as a single
+command if repeating it makes no sense, like `MUTE_TOGGLE` or `HOME`.
 
 - Long button presses on the Remote will trigger continuous `send_cmd` requests with the `press: true` parameter set.
     - The `repeat` parameter is still set to a value of >= 3 to maintain backward compatibility.
     - The `delay` and `hold` parameters can be ignored.
 - Once the button is released, a `stop_send` request with the `command` of the released button is sent.
-
-Implementation notes:
-- **MANDATORY stop conditions:** Integration drivers MUST immediately terminate press-and-hold operations when:
-  - WebSocket connection from the remote device is closed or interrupted
-  - Standby event is received from the remote device
-  - No follow-up `send_cmd` requests received within 300ms (configurable timeout)
-  - `stop_send` command is received
 - This feature is similar to the [IR-emitter](entity_ir_emitter.md) `send_ir` and `stop_ir` commands, but tailored to
   regular commands.
+
+See [held buttons](held-buttons.md) for what is sent in detail, and for the rules a driver has to follow, including the
+mandatory stop conditions.
 
 ### Using Commands for Button Mappings and UI Elements
 

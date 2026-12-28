@@ -33,6 +33,7 @@
   - [Number](entities/entity_number.md)
   - [Voice Assistant](entities/entity_voice_assistant.md)
   - [Web View](entities/entity_webview.md)
+  - [Held buttons](entities/held-buttons.md)
 
 # Integration Drivers
 

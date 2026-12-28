@@ -362,50 +362,14 @@ This allows better integration into Remote Two, like default UI mappings and gro
 ‼️ New feature in Integration-API 0.22.0
 
 Media-players are mostly TVs, receivers and streaming devices, where a held button has its own meaning: the volume
-ramps, the cursor moves on, a long press of the enter key opens a context menu. Without the `press_and_hold` feature,
-a held button on the Remote is sent as a series of identical commands. The driver cannot tell a held button from fast
-single presses, and it does not know when the button is released.
+ramps, the cursor moves on, a long press of the enter key opens a context menu.
 
-A media-player entity with the `press_and_hold` feature is told about both. This is the same mode as the
-[press mode of the remote-entity](entity_remote.md#press-mode---physical-button-press-and-hold), with the same feature
-name, parameter and stop command.
+- Without the `press_and_hold` feature, a held button is sent as a series of identical commands, or as a single command
+  if repeating it makes no sense, like `mute_toggle` or `home`.
+- With the feature, the driver receives the command with `press: true` while the button is held, and `stop_send` when it
+  is released.
 
-| Button        | Requests to the integration driver                                                             |
-|---------------|------------------------------------------------------------------------------------------------|
-| Short press   | The command once, without the `press` parameter. Same as without the feature.                  |
-| Held          | The command with `press: true`, repeated about every 100-200ms while the button is held.       |
-| Released      | `stop_send` with the released command in the `command` parameter.                              |
-
-- The press-and-hold mode is used for commands without parameters and for [simple commands](#simple-commands).
-  - It is not used for the `on`, `off` and `toggle` commands, and not for commands with parameters like `volume`,
-    `seek` or `select_source`.
-- A held button is only sent in the press-and-hold mode. The command is not sent without the `press` parameter first.
-- The first request with `press: true` starts the hold. All following requests for the same command only confirm that
-  the button is still held, they are not new button presses.
-- The `command` parameter of `stop_send` contains the `cmd_id` of the held command, for example `cursor_up`, or the
-  name of the simple command.
-- The mode is only used for buttons the user presses. Commands of activity sequences and macros are sent as single
-  commands.
-
-Implementation notes:
-- An integration driver is free to determine what a held button does. This depends on the controlled device:
-  - If the device supports key-down and key-up events, send key-down for the first request and key-up when the hold
-    ends.
-  - If the device has a dedicated long-press function for a command, trigger it instead of the normal command.
-  - Otherwise, repeat the command at a rate which suits the device until the hold ends, or execute it only once.
-- **MANDATORY stop conditions:** Integration drivers MUST immediately terminate a press-and-hold operation when:
-  - the `stop_send` command is received
-  - no follow-up request for the command is received within 300ms (configurable timeout)
-  - the WebSocket connection from the Remote is closed or interrupted
-  - the standby event is received from the Remote
-- All requests of the press-and-hold mode should be acknowledged quickly. Waiting for the device can lead to timeouts
-  in the user interface.
-
-Compatibility:
-- A Remote with an older firmware does not know the feature and ignores it. A held button is then sent as a series
-  of commands without the `press` parameter, and no `stop_send` is sent. A driver must therefore still handle
-  commands without the `press` parameter.
-- A driver without the feature never receives the `press` parameter or the `stop_send` command.
+See [held buttons](held-buttons.md) for what is sent in detail, and for the rules a driver has to follow.
 
 ### Media Browsing
 
@@ -1029,8 +993,8 @@ Specify a sound mode value contained in the `sound_mode_list` attribute array.
 
 #### Press-and-hold command
 
-Requires the `press_and_hold` feature. The request is repeated about every 100-200ms (with an increasing `id`) while
-the button is held:
+Requires the `press_and_hold` feature, see [held buttons](held-buttons.md). The request is repeated about every
+100-200ms (with an increasing `id`) while the button is held:
 
 ```json
 {
