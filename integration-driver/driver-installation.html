@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-0ee40160.js";
+            window.path_to_searchindex_js = "../searchindex-2b205bb4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-2384133e.js"></script>
@@ -269,7 +269,12 @@ this prefix might get removed during a future firmware update.</li>
 <li>This is the first screen of the setup, all further screens are dynamically provided by the driver.</li>
 </ul>
 </li>
-<li>⚠️ <code>min_core_api</code> is not yet used.</li>
+<li><code>min_core_api</code> is the minimum Core-API version the driver requires.
+<ul>
+<li>⚠️ It is not yet checked at the moment. A future release of the Remote core or the integration libraries will check it
+and refuse the connection if the Remote is older. Only declare a version that the driver really requires.</li>
+</ul>
+</li>
 </ul>
 <h3 id="driver-icon"><a class="header" href="#driver-icon">Driver icon</a></h3>
 <p>A driver icon can either use a predefined icon or a custom icon. Predefined icons are prefixed with <code>uc:</code>, followed by

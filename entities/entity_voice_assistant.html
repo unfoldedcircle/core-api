@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-0ee40160.js";
+            window.path_to_searchindex_js = "../searchindex-2b205bb4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-2384133e.js"></script>
@@ -389,7 +389,7 @@ in protocol buffer format (see <a href="https://github.com/unfoldedcircle/core-a
 <ul>
 <li>The confirmation message must be sent within 2 seconds, or the user interface might abort the command.</li>
 <li>If the integration already knows that it can’t process voice commands, it needs to send a negative response.</li>
-<li>The integration must send the <code>start</code> event with the provided <code>session_id</code>, when it is ready to receive the audio stream.</li>
+<li>The integration must send the <code>ready</code> event with the provided <code>session_id</code>, when it is ready to receive the audio stream.</li>
 <li>The audio stream is stopped if an <code>error</code> event is sent by the integration.</li>
 </ul>
 <p>Example:</p>
@@ -462,6 +462,15 @@ feedback about the voice command processing and outcome.</p>
 </tbody>
 </table>
 </div>
+<p>A voice command ends with exactly one event, either <code>finished</code> or <code>error</code>:</p>
+<ul>
+<li><code>finished</code>: the command was processed. This includes an assistant that answered that it couldn’t perform the action:
+send a <code>text_response</code> with <code>success: false</code>, followed by <code>finished</code>.</li>
+<li><code>error</code>: the command could not be processed. Do not send <code>finished</code> after an <code>error</code>: the <code>error</code> event already ends
+the session and stops the audio stream.</li>
+</ul>
+<p>Do not send any further events for the session afterwards. If the voice assistant reports both an error and the end of
+its processing, only send the <code>error</code> event.</p>
 <p>Supported audio mime types for the <code>speech_response</code> event:</p>
 <ul>
 <li><code>audio/mpeg</code></li>
@@ -531,7 +540,7 @@ The <code>session_id</code> is used to identify the audio stream.</p>
     "session_id": 8,
     "data": {
       "url": "https://smart.home/api/tts_proxy/6ZZGII-UgUfEEI8CbH1TNg.mp3",
-      "media_type": "audio/mpeg"
+      "mime_type": "audio/mpeg"
     }
   }
 }

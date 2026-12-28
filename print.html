@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-0ee40160.js";
+            window.path_to_searchindex_js = "searchindex-2b205bb4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-2384133e.js"></script>
@@ -4715,7 +4715,7 @@ interface.</p>
 <tbody>
 <tr><td>state</td><td>enum</td><td><a href="#states-8">States</a></td><td>Optional state of the sensor.</td></tr>
 <tr><td>value</td><td>number / string / null</td><td></td><td>The native measurement value of the sensor. <code>null</code>: no value, e.g. while unavailable.</td></tr>
-<tr><td>unit</td><td>string</td><td></td><td>Optional unit of the <code>value</code> if no default unit is set.</td></tr>
+<tr><td>unit</td><td>string</td><td></td><td>Optional unit of the <code>value</code>. Replaces <code>custom_unit</code> and the default unit.</td></tr>
 </tbody>
 </table>
 </div>
@@ -4887,7 +4887,7 @@ means the window is open and <code>off</code> means the window is closed.</p>
 </thead>
 <tbody>
 <tr><td>custom_label</td><td>text</td><td></td><td>Label of the sensor value in a sensor widget. If not set, the widget shows its own text.</td></tr>
-<tr><td>custom_unit</td><td>text</td><td></td><td>Unit label for a custom sensor if <code>device_class</code> is not specified or to override a default unit.</td></tr>
+<tr><td>custom_unit</td><td>text</td><td></td><td>Unit of the sensor if it’s fixed and not sent in the <code>unit</code> attribute. Replaces the default unit of the device class. A <code>unit</code> attribute takes precedence, see <a href="#attributes-7">attributes</a>. Not used for the <code>binary</code>, <code>date</code>, <code>duration</code> and <code>timestamp</code> device classes.</td></tr>
 <tr><td>native_unit</td><td>text</td><td></td><td>The sensor’s native unit of measurement to perform automatic conversion. Applicable to device classes: <code>temperature</code>.</td></tr>
 <tr><td>decimals</td><td>integer</td><td></td><td>Number of decimal places to show in the UI if the sensor provides the measurement as a number: 0..6. Not applicable to text values and the <code>timestamp</code> and <code>date</code> device classes. If not set, at most 2 decimal places are shown. See <a href="#value-format">value format</a>.</td></tr>
 <tr><td>🚧 min_value</td><td>number</td><td></td><td>Optional minimum value of the sensor output. This can be used in the UI for graphs or gauges.</td></tr>
@@ -6087,7 +6087,7 @@ in protocol buffer format (see <a href="https://github.com/unfoldedcircle/core-a
 <ul>
 <li>The confirmation message must be sent within 2 seconds, or the user interface might abort the command.</li>
 <li>If the integration already knows that it can’t process voice commands, it needs to send a negative response.</li>
-<li>The integration must send the <code>start</code> event with the provided <code>session_id</code>, when it is ready to receive the audio stream.</li>
+<li>The integration must send the <code>ready</code> event with the provided <code>session_id</code>, when it is ready to receive the audio stream.</li>
 <li>The audio stream is stopped if an <code>error</code> event is sent by the integration.</li>
 </ul>
 <p>Example:</p>
@@ -6160,6 +6160,15 @@ feedback about the voice command processing and outcome.</p>
 </tbody>
 </table>
 </div>
+<p>A voice command ends with exactly one event, either <code>finished</code> or <code>error</code>:</p>
+<ul>
+<li><code>finished</code>: the command was processed. This includes an assistant that answered that it couldn’t perform the action:
+send a <code>text_response</code> with <code>success: false</code>, followed by <code>finished</code>.</li>
+<li><code>error</code>: the command could not be processed. Do not send <code>finished</code> after an <code>error</code>: the <code>error</code> event already ends
+the session and stops the audio stream.</li>
+</ul>
+<p>Do not send any further events for the session afterwards. If the voice assistant reports both an error and the end of
+its processing, only send the <code>error</code> event.</p>
 <p>Supported audio mime types for the <code>speech_response</code> event:</p>
 <ul>
 <li><code>audio/mpeg</code></li>
@@ -6229,7 +6238,7 @@ The <code>session_id</code> is used to identify the audio stream.</p>
     "session_id": 8,
     "data": {
       "url": "https://smart.home/api/tts_proxy/6ZZGII-UgUfEEI8CbH1TNg.mp3",
-      "media_type": "audio/mpeg"
+      "mime_type": "audio/mpeg"
     }
   }
 }
@@ -8449,7 +8458,12 @@ this prefix might get removed during a future firmware update.</li>
 <li>This is the first screen of the setup, all further screens are dynamically provided by the driver.</li>
 </ul>
 </li>
-<li>⚠️ <code>min_core_api</code> is not yet used.</li>
+<li><code>min_core_api</code> is the minimum Core-API version the driver requires.
+<ul>
+<li>⚠️ It is not yet checked at the moment. A future release of the Remote core or the integration libraries will check it
+and refuse the connection if the Remote is older. Only declare a version that the driver really requires.</li>
+</ul>
+</li>
 </ul>
 <h3 id="driver-icon"><a class="header" href="#driver-icon">Driver icon</a></h3>
 <p>A driver icon can either use a predefined icon or a custom icon. Predefined icons are prefixed with <code>uc:</code>, followed by

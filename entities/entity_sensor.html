@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-0ee40160.js";
+            window.path_to_searchindex_js = "../searchindex-2b205bb4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-2384133e.js"></script>
@@ -193,7 +193,7 @@ interface.</p>
 <tbody>
 <tr><td>state</td><td>enum</td><td><a href="#states">States</a></td><td>Optional state of the sensor.</td></tr>
 <tr><td>value</td><td>number / string / null</td><td></td><td>The native measurement value of the sensor. <code>null</code>: no value, e.g. while unavailable.</td></tr>
-<tr><td>unit</td><td>string</td><td></td><td>Optional unit of the <code>value</code> if no default unit is set.</td></tr>
+<tr><td>unit</td><td>string</td><td></td><td>Optional unit of the <code>value</code>. Replaces <code>custom_unit</code> and the default unit.</td></tr>
 </tbody>
 </table>
 </div>
@@ -365,7 +365,7 @@ means the window is open and <code>off</code> means the window is closed.</p>
 </thead>
 <tbody>
 <tr><td>custom_label</td><td>text</td><td></td><td>Label of the sensor value in a sensor widget. If not set, the widget shows its own text.</td></tr>
-<tr><td>custom_unit</td><td>text</td><td></td><td>Unit label for a custom sensor if <code>device_class</code> is not specified or to override a default unit.</td></tr>
+<tr><td>custom_unit</td><td>text</td><td></td><td>Unit of the sensor if it’s fixed and not sent in the <code>unit</code> attribute. Replaces the default unit of the device class. A <code>unit</code> attribute takes precedence, see <a href="#attributes">attributes</a>. Not used for the <code>binary</code>, <code>date</code>, <code>duration</code> and <code>timestamp</code> device classes.</td></tr>
 <tr><td>native_unit</td><td>text</td><td></td><td>The sensor’s native unit of measurement to perform automatic conversion. Applicable to device classes: <code>temperature</code>.</td></tr>
 <tr><td>decimals</td><td>integer</td><td></td><td>Number of decimal places to show in the UI if the sensor provides the measurement as a number: 0..6. Not applicable to text values and the <code>timestamp</code> and <code>date</code> device classes. If not set, at most 2 decimal places are shown. See <a href="#value-format">value format</a>.</td></tr>
 <tr><td>🚧 min_value</td><td>number</td><td></td><td>Optional minimum value of the sensor output. This can be used in the UI for graphs or gauges.</td></tr>
