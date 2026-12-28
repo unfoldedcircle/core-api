@@ -89,6 +89,7 @@ of the media-player UI on the Remote Two.
 | subtitle                | ❌ | ✅ | The player supports selecting or switching subtitles.                           |
 | record                  | ❌ | ✅ | The player has recording capabilities with record, my_recordings, live commands |
 | settings                | ❌ | ✅ | The player supports a settings menu.                                            |
+| press_and_hold          | ❌ | ✅ | A held button is sent in the [press-and-hold mode](#press-and-hold-mode).       |
 | play_media              | ❌ | ✅ | The player supports playing a specific media item.                              |
 | play_media_action       | ❌ | ✅ | The player supports the play_media action parameter to either play or enqueue.  |
 | clear_playlist          | ❌ | ✅ | The player allows clearing the active playlist.                                 |
@@ -250,8 +251,8 @@ the media player with a different icon, behaviour etc.
 Optional features of the media-player entity.
 
 | Name              | Type      | Values | Default     | Description                                                                                                                                                                                                                                                                                                           |
-|-------------------|-----------|--------|-------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| simple_commands   | array     | string | []          | Additional commands the media-player supports, which are not covered in the feature list. See [simple commands](#simple-commands).<br/>Example: `["EXIT", "THUMBS_UP", "THUMBS_DOWN"]`                                                                                                                                |
+|-------------------|-----------|------------|-------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| simple_commands   | array     | string(60) | []          | Additional commands the media-player supports, which are not covered in the feature list. See [simple commands](#simple-commands).<br/>Example: `["EXIT", "THUMBS_UP", "THUMBS_DOWN"]`                                                                                                                                |
 | volume_steps      | number    | 2..100 | 100         | Number of available volume steps for the set volume command and UI controls.<br/>Examples: 100 = any value between 0..100, 50 = only odd numbers, 3 = \[33, 67, 100] etc. Value 0 = mute.<br/>Note: if the integration receives an "unexpected" number it is required to round up or down to the next matching value. |
 | stable_id_support | bit field | 0..15  | 5 (bit 0+2) | Stable media-ID support in the `browse` and `search` commands. Default if missing: `5` (Bit 0 and 2) - `browse` and `search` always return stable IDs.                                                                                                                                                                |
 
@@ -325,6 +326,10 @@ requests in `msg_data.cmd_id`.
 | play_media        | media_id, media_type | Play or enqueue a media item.                                                                                                                          |
 |                   | action               | Optional `MediaPlayAction` enum if feature `play_media_action` is supported. Play now, next or enqueue.                                                |
 | clear_playlist    | -                    | Removes all items from the playback queue. Current playback behaviour is integration-dependent (keep playing the current item or clearing everything). |
+| stop_send         | command              | Stop an active press-and-hold command: `cmd_id` or simple command of the released button. Requires feature `press_and_hold`.                           |
+
+With the `press_and_hold` feature, commands may have the additional `press` parameter.
+See [press-and-hold mode](#press-and-hold-mode).
 
 ### Simple Commands
 
@@ -336,8 +341,8 @@ These commands are comparable with the infrared remote-entity commands, where ke
 - Command names must be upper case and may not contain spaces.
   - The upper case restriction makes them distinguishable from the pre-defined feature commands. 
   - Only a subset of the 7-bit ASCII printable characters are allowed: `-/_.:+#*°@%()?`
-  - The maximum length is 20 characters.
-  - Command name regex: `^[A-Z0-9\/_.:+#*°@%()?-]{1,20}$`
+  - The maximum length is 60 characters.
+  - Command name regex: `^[A-Z0-9\/_.:+#*°@%()?-]{1,60}$`
 - 🚧 Simple commands cannot be translated yet. In the web-configurator they show up as defined.
 
 #### Command Name Patterns
@@ -351,6 +356,20 @@ This allows better integration into Remote Two, like default UI mappings and gro
 - `MENU_`: additional menus, e.g. `MENU_SMART_HOME`, `MENU_QUICK`
 - `DIGIT_`: additional input digits besides the pre-defined numpad digits, e.g. `DIGIT_10`, `DIGIT_10+`
 - `ZONE_`: multi-room functions, e.g. `ZONE_A`, `ZONE_MULTIROOM`
+
+### Press-and-Hold Mode
+
+‼️ New feature in Integration-API 0.22.0
+
+Media-players are mostly TVs, receivers and streaming devices, where a held button has its own meaning: the volume
+ramps, the cursor moves on, a long press of the enter key opens a context menu.
+
+- Without the `press_and_hold` feature, a held button is sent as a series of identical commands, or as a single command
+  if repeating it makes no sense, like `mute_toggle` or `home`.
+- With the feature, the driver receives the command with `press: true` while the button is held, and `stop_send` when it
+  is released.
+
+See [held buttons](held-buttons.md) for what is sent in detail, and for the rules a driver has to follow.
 
 ### Media Browsing
 
@@ -968,6 +987,45 @@ Specify a sound mode value contained in the `sound_mode_list` attribute array.
     "entity_type": "media_player",
     "entity_id": "media-1",
     "cmd_id": "THUMBS_UP"
+  }
+}
+```
+
+#### Press-and-hold command
+
+Requires the `press_and_hold` feature, see [held buttons](held-buttons.md). The request is repeated (with an increasing
+`id`) while the button is held, see [timing](held-buttons.md#timing):
+
+```json
+{
+  "kind": "req",
+  "id": 124,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media-1",
+    "cmd_id": "cursor_down",
+    "params": {
+      "press": true
+    }
+  }
+}
+```
+
+Once the button is released, the `stop_send` request is sent:
+
+```json
+{
+  "kind": "req",
+  "id": 134,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media-1",
+    "cmd_id": "stop_send",
+    "params": {
+      "command": "cursor_down"
+    }
   }
 }
 ```

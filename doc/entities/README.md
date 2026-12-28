@@ -29,6 +29,8 @@ Supported entities:
 - [Voice Assistant](entity_voice_assistant.md)
 - [Web View](entity_webview.md)
 
+What a held button sends to a media-player or remote entity is described in [held buttons](held-buttons.md).
+
 The 🚧 icon within the entity descriptions indicates a planned feature.
 
 ## Integration API
