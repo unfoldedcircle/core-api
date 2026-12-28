@@ -2716,7 +2716,9 @@ components:
                   type: string
                 custom_unit:
                   description: |
-                    Unit label for a custom sensor if `device_class` is not specified or to override a default unit.
+                    Unit of the sensor if it's fixed and not sent in the `unit` attribute. Replaces the default unit of
+                    the device class. A `unit` attribute takes precedence. Not used for the `binary`, `date`, `duration`
+                    and `timestamp` device classes.
                   type: string
                 native_unit:
                   description: |

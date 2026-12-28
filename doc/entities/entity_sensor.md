@@ -14,11 +14,11 @@ The sensor entity has no features.
 
 ### Attributes
 
-| Attribute | Type                   | Values            | Description                                                                          |
-|-----------|------------------------|-------------------|--------------------------------------------------------------------------------------|
-| state     | enum                   | [States](#states) | Optional state of the sensor.                                                        |
+| Attribute | Type                   | Values            | Description                                                                           |
+|-----------|------------------------|-------------------|---------------------------------------------------------------------------------------|
+| state     | enum                   | [States](#states) | Optional state of the sensor.                                                         |
 | value     | number / string / null |                   | The native measurement value of the sensor. `null`: no value, e.g. while unavailable. |
-| unit      | string                 |                   | Optional unit of the `value` if no default unit is set.                              |
+| unit      | string                 |                   | Optional unit of the `value`. Replaces `custom_unit` and the default unit.            |
 
 The `unit` attribute can be specified in the `entity_change` event and takes precedence over the associated default unit
 in the `device_class` or the specified `custom_unit` in the options.
@@ -164,7 +164,7 @@ If the `unit` attribute is not specified, the binary sensor is a generic on/off 
 | Name        | Type    | Default | Description                                                                                                                                                                                                            |
 |-------------|---------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | custom_label | text   |         | Label of the sensor value in a sensor widget. If not set, the widget shows its own text.                                                                                                                                |
-| custom_unit | text    |         | Unit label for a custom sensor if `device_class` is not specified or to override a default unit.                                                                                                                       |
+| custom_unit | text    |         | Unit of the sensor if it's fixed and not sent in the `unit` attribute. Replaces the default unit of the device class. A `unit` attribute takes precedence, see [attributes](#attributes). Not used for the `binary`, `date`, `duration` and `timestamp` device classes. |
 | native_unit | text    |         | The sensor's native unit of measurement to perform automatic conversion. Applicable to device classes: `temperature`.                                                                                                  |
 | decimals    | integer |         | Number of decimal places to show in the UI if the sensor provides the measurement as a number: 0..6. Not applicable to text values and the `timestamp` and `date` device classes. If not set, at most 2 decimal places are shown. See [value format](#value-format). |
 | 🚧 min_value | number  |         | Optional minimum value of the sensor output. This can be used in the UI for graphs or gauges.                                                                                                                          |
