@@ -53,17 +53,18 @@ continuation and the end of the hold, and the driver decides what the hold means
 
 ## Timing
 
-A hold currently starts after about 600 ms, and the request is then repeated about every 150 ms until the release.
-**These times are not part of the API.** They can change with a firmware version, or become a user setting.
+The Remote decides when a hold starts and how often the request is repeated. Currently, a hold starts after about 600
+ms, and the request is repeated about every 150 ms.
 
-- **With `press_and_hold`:** the Remote sends the requests with `press: true` at an interval between 50 and 200 ms. A
-  driver must work with every interval in this range. The requests only confirm that the button is still held: don't
-  derive a speed or a step size from their rate or number.
-- **Without `press_and_hold`:** every repeat is one more press, so the speed of a held button, for example of a volume
-  change, depends on the interval. There is no guaranteed range. The repeats of a media-player entity also take longer if
-  the driver acknowledges a command slowly. Add the feature if the device needs a constant speed.
+‼️ **These values are not part of the API and will change**, for example with a firmware version, a Remote model or a
+user setting. For orientation: common key repeat intervals range from about 30 ms on desktop systems to 150 ms on
+remote controls.
 
-The network can delay a request, so the requests don't arrive at exact intervals.
+- Don't rely on a specific interval, and don't expect it to be constant.
+- **With `press_and_hold`:** the requests only confirm that the button is still held. Don't derive a speed, a step
+  size or a duration from their number. Use the time since the first request instead.
+- **Without `press_and_hold`:** every repeat is one more press, so the speed of a held button depends on the interval.
+  Add the feature if the device needs a constant speed.
 
 ## Power commands
 
@@ -118,10 +119,11 @@ command. See the message examples of the [media-player](entity_media_player.md#p
   - Otherwise, repeat the command at a rate which suits the device until the hold ends, or execute it only once.
 - **MANDATORY stop conditions:** Integration drivers MUST immediately terminate a press-and-hold operation when:
   - the `stop_send` command is received
-  - no follow-up request for the command is received within the timeout: 500 ms is recommended, and it must not be
-    shorter than 300 ms. With a short timeout, a delayed request ends the hold, and the next one starts a new hold.
+  - no follow-up request for the command is received within the timeout. Use 500 ms as the default and make it easy to
+    change. A shorter timeout can end a hold too early if a request is delayed.
   - the WebSocket connection from the Remote is closed or interrupted
   - the standby event is received from the Remote
+- Ignore parameters you don't know. Future versions can add more information to the request.
 - Acknowledge all requests of a held button quickly. Waiting for the device can lead to timeouts in the user interface.
 
 ### Compatibility
