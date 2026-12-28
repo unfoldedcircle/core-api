@@ -424,7 +424,7 @@ components:
         of that event is only ever `TIMEOUT`, `NONE` or `OTHER`: the Remote never sends the codes added later towards
         a driver, so a strict parser keeps working.
 
-        ⚠️ A Remote reporting an API version below `0.19.0` still applies the previous fixed timeouts: a 60-second
+        ⚠️ A Remote reporting an API version below `0.55.1` may still apply the previous fixed timeouts: a 60-second
         progress watchdog, a 3-minute user action timeout and a 5-minute overall timeout. A driver that has to work
         with both keeps sending progress events every few seconds.
 
@@ -486,8 +486,8 @@ components:
           same page. The Remote keeps the session waiting for user input, shows the message with the page, and the
           user can submit again. This is the friendlier option for a wrong PIN or an unreachable address.
 
-        ⚠️ The second option requires a Remote reporting API version `0.19.0` or newer. An older Remote turns any
-        `error` into a terminal `ERROR` and ends the setup.
+        ⚠️ The second option requires a Remote reporting API version `0.55.1` or newer. An older Remote may turn any
+        `error` into a terminal `ERROR` and end the setup.
       tags:
         - name: setup
       payload:
@@ -1205,7 +1205,7 @@ components:
                     `error_message` in this language, and MAY add `en` as a fallback — instead of
                     every language it supports. A driver that ignores the field keeps working.
 
-                    ⚠️ Only sent by a Remote reporting API version `0.19.0` or newer.
+                    ⚠️ A Remote reporting an API version below `0.55.1` may not send it.
                   $ref: '#/components/schemas/languageCode'
               required:
                 - setup_data
@@ -1946,6 +1946,9 @@ components:
         min_core_api:
           description: |
             Optional version check: minimum required Core-API version in the remote.
+
+            ⚠️ Not yet checked at the moment. A future release of the Remote core or the integration
+            libraries will check it and refuse the connection if the Remote is older.
           type: string
           maxLength: 20
         icon:
@@ -3584,8 +3587,8 @@ components:
             The Remote caps what it stores: at most 20 languages, at most 500 characters each;
             longer entries are truncated.
 
-            ⚠️ Requires a Remote reporting API version `0.19.0` or newer; an older Remote ignores
-            the field.
+            ⚠️ Requires a Remote reporting API version `0.55.1` or newer; an older Remote may
+            ignore the field.
           $ref: '#/components/schemas/languageText'
         require_user_action:
           description: If set, the setup process waits for the specified user action.
@@ -3647,9 +3650,12 @@ components:
         - `OTHER`: any other error. Use `error_message` to say what happened.
 
         ⚠️ `DRIVER_UNAVAILABLE`, `INVALID_INPUT`, `ABORTED`, `ALREADY_CONFIGURED` and
-        `NOT_SUPPORTED` require a Remote reporting API version `0.19.0` or newer. An older Remote
-        cannot deserialize them and drops the whole message. A driver that sends one of them must
-        declare `min_core_api: "0.19.0"` in its driver metadata.
+        `NOT_SUPPORTED` require a Remote reporting API version `0.55.1` or newer. An older Remote
+        may not know them and drop the whole message. Only send them if the `api` version in the
+        response to `get_version` is new enough.
+
+        A driver requiring these codes should declare `min_core_api: "0.55.1"` or newer in its driver
+        metadata. This is not yet checked at the moment, see `min_core_api`.
       type: string
       enum:
         - NONE

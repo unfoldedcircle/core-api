@@ -85,7 +85,9 @@ It is a reduced version of the `IntegrationDriver` object, without driver connec
   - If only a single language is provided, it should use the `en` key.
 - `setup_data_schema` is optional if the driver provides a setup flow.
   - This is the first screen of the setup, all further screens are dynamically provided by the driver. 
-- ⚠️ `min_core_api` is not yet used.
+- `min_core_api` is the minimum Core-API version the driver requires.
+  - ⚠️ It is not yet checked at the moment. A future release of the Remote core or the integration libraries will check it
+    and refuse the connection if the Remote is older. Only declare a version that the driver really requires.
 
 ### Driver icon
 
