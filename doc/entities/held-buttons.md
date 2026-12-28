@@ -152,4 +152,6 @@ of an integration, with or without the `press_and_hold` feature. The Remote remo
   - **Infrared remotes** have the `send` feature and use `remote.send` instead of `remote.send_cmd`. A held command is
     sent as a continuous infrared signal until the release. This includes the single-press commands, but not the power
     commands.
-  - **Bluetooth remotes** don't support press-and-hold yet. Every repeat is one key press, and `repeat` is ignored.
+  - **Bluetooth remotes** don't support press-and-hold yet. Every repeat is one key press, and `repeat` is ignored. Their
+    commands are Bluetooth key names, for example `KEY_RETURN` or `CONSUMER_PLAY_PAUSE`. Only volume, channel, arrow and
+    menu direction, page up and down, fast-forward, rewind and backspace keys repeat, all others are sent once.
