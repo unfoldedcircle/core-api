@@ -18,6 +18,13 @@
     * [Example](#example)
   * [Media Playback](#media-playback)
     * [Media Play Action](#media-play-action)
+  * [Speaker Groups](#speaker-groups)
+    * [Group Attributes](#group-attributes)
+    * [Group Commands](#group-commands)
+    * [Group Volume](#group-volume)
+    * [Playback Transfer](#playback-transfer)
+    * [Players Which Are Not Configured](#players-which-are-not-configured)
+    * [Group Examples](#group-examples)
   * [Events](#events)
     * [Media Content Types](#media-content-types)
     * [Media Classes](#media-classes)
@@ -96,6 +103,10 @@ of the media-player UI on the Remote Two.
 | search_media            | ❌ | ✅ | The player supports searching for media items.                                  |
 | search_media_classes    | ✅ | ❌ | The player provides a list of media classes as filter for searches.             |
 | 🚧 search_media_filters | ✅ | ❌ | The player provides a list of input filters to limit searches.                  |
+| 🚧 grouping             | ✅ | ✅ | The player can be grouped with other players for synchronous playback.          |
+| 🚧 group_volume         | ✅ | ✅ | The volume of the whole group can be set and adjusted up and down.              |
+| 🚧 group_mute           | ✅ | ✅ | The whole group can be muted and un-muted.                                      |
+| 🚧 transfer_playback    | ✅ | ✅ | The playback of another player can be moved to the player.                      |
 
 - R: readable 
   - ✅ Feature has a readable attribute to retrieve the current or available values.
@@ -157,6 +168,11 @@ Multiple features can act on the same attribute.
 | play_media_action         | play_media_action          | list    | [Media Play Action](#media-play-action) | Supported media play actions.                                                                  |
 | search_media_classes      | search_media_classes       | list    | [Media Classes](#media-classes)         | List of media classes to use as a filter for `search_media`. Custom classes should be avoided. |
 | 🚧 search_media_filters   | search_media_filters       | list    |                                         |                                                                                                |
+| 🚧 group_members          | grouping                   | list    | [Group members](#group-attributes)      | Players of the group this player is part of. See [speaker groups](#speaker-groups).            |
+| 🚧 group_candidates       | grouping                   | list    | [Group members](#group-attributes)      | Players which can be added to the group of this player.                                        |
+| 🚧 group_volume           | group_volume               | number  | 0..100                                  | Current volume level of the whole group.                                                       |
+| 🚧 group_muted            | group_mute                 | boolean |                                         | Flag if all players of the group are muted.                                                    |
+| 🚧 transfer_sources       | transfer_playback          | list    | [Group members](#group-attributes)      | Players whose playback can be moved to this player. See [playback transfer](#playback-transfer). |
 
 #### Media position
 
@@ -325,6 +341,18 @@ requests in `msg_data.cmd_id`.
 | play_media        | media_id, media_type | Play or enqueue a media item.                                                                                                                          |
 |                   | action               | Optional `MediaPlayAction` enum if feature `play_media_action` is supported. Play now, next or enqueue.                                                |
 | clear_playlist    | -                    | Removes all items from the playback queue. Current playback behaviour is integration-dependent (keep playing the current item or clearing everything). |
+| 🚧 join           | group_members        | Add the given players to the group of this player. See [speaker groups](#speaker-groups).                                                              |
+| 🚧 unjoin         | -                    | Remove this player from its group.                                                                                                                     |
+|                   | group_members        | Optional: remove the given players from the group of this player instead.                                                                              |
+| 🚧 set_group      | group_members        | Set the group to this player and the given players. With an empty list this player plays alone.                                                        |
+| 🚧 group_volume   | volume               | Set volume of the whole group to given level.                                                                                                          |
+| 🚧 group_volume_up | -                    | Increase volume of the whole group.                                                                                                                    |
+| 🚧 group_volume_down | -                    | Decrease volume of the whole group.                                                                                                                    |
+| 🚧 group_mute_toggle | -                    | Toggle mute state of the whole group.                                                                                                                  |
+| 🚧 group_mute     | -                    | Mute the whole group.                                                                                                                                  |
+| 🚧 group_unmute   | -                    | Unmute the whole group.                                                                                                                                |
+| 🚧 transfer_playback | source               | Move the playback of the given player to this player. See [playback transfer](#playback-transfer).                                                     |
+|                   |                      | `source` is optional: without it, the integration driver takes a player which is playing.                                                              |
 
 ### Simple Commands
 
@@ -715,6 +743,281 @@ Supported actions must be specified in the `play_media_action` attribute by the 
 Integrations may support additional actions that are not defined in the `MediaPlayAction` enum, for example, a 
 "radio mode." Please note that custom actions might not be exposed in the UI.
 
+### Speaker Groups
+
+🚧 This is a development feature and subject to change. There is no UI support yet.
+
+A media player with the `grouping` feature can be grouped with other players for synchronous playback, as multi-room
+audio systems offer. The features are independent of each other:
+
+| Feature        | Commands                                                | Attributes                          |
+|:---------------|:--------------------------------------------------------|:------------------------------------|
+| `grouping`     | `join`, `unjoin`, `set_group`                           | `group_members`, `group_candidates` |
+| `group_volume` | `group_volume`, `group_volume_up`, `group_volume_down`  | `group_volume`                      |
+| `group_mute`   | `group_mute`, `group_unmute`, `group_mute_toggle`       | `group_muted`                       |
+
+There are two kinds of groups:
+
+- Players are joined to a player. If the system has a group leader, it holds the playback and the other players follow
+  it.
+- A **permanent group** is a media player of its own, with its own name and playback, which plays on its speakers.
+
+The Home Assistant media player maps to the `grouping` feature: `GROUPING`, `group_members`, `media_player.join` and
+`media_player.unjoin`.
+
+#### Group Attributes
+
+`group_members`, `group_candidates` and [`transfer_sources`](#playback-transfer) are lists of `GroupMember` objects:
+
+| Field     | Type    | Description                                                                                  |
+|:----------|:--------|:---------------------------------------------------------------------------------------------|
+| entity_id | string  | Entity identifier of the player.                                                             |
+| name      | string  | Optional fallback name, 1 to 64 characters. See [below](#players-which-are-not-configured).  |
+| fixed     | boolean | Optional, only used in `group_members`: `true` if the player cannot be removed from the group. |
+
+`group_members`, the current group:
+
+- For a player which is part of a group, the list contains all players of the group, **including the entity itself**.
+  If the system has a group leader, the leader is the first item.
+- A permanent group lists its speakers and **not itself**.
+- A player which is not grouped reports an empty list. A list with only the entity itself means the same.
+- Every member of a group reports the same list. If a system only reports the members for the group leader, the
+  integration driver copies them to the other members.
+- A group which can be shown but not changed is reported without the `grouping` feature.
+- The attribute is kept while the player is `OFF`, `STANDBY` or `UNAVAILABLE`.
+- When a group changes, the integration driver must send an `entity_change` event for every affected entity which
+  the Remote subscribed to: the players which joined, the players which left, and the remaining members.
+
+`group_candidates`, the players which can be added to the group:
+
+- The integration driver decides which players fit together, for example the players of the same system or
+  household. The list does not contain the entity itself, and does not have to contain the current members. A client
+  offers the members and the candidates together.
+- For a player which follows a group leader, the list holds the candidates of the group.
+- The list can depend on the current state of the players. The integration driver sends it again when it changes, for
+  example when a player appears, disappears or is renamed.
+
+The Remote keeps at most 32 group members, 64 group candidates and 64 characters of a name. Longer lists and names are
+cut.
+
+#### Group Commands
+
+A group command can be sent to **any member** of the group. If the system only accepts changes on the group leader or on
+the permanent group, the integration driver sends the change there. The player must not leave its group to form a new
+one.
+
+`join` adds players to the group:
+
+- `group_members`: required, a list of 1 to 32 entity identifiers.
+- Members which are already in the group stay, and joining a member again is harmless. A player is removed with
+  `unjoin`.
+- If the player is not grouped yet, it keeps its playback and the given players follow it.
+- A given player which is in another group leaves that group first.
+
+`unjoin` removes players from a group:
+
+- Without a parameter, the player the command is sent to leaves its group. For a permanent group, it ends the playback
+  of the group.
+- With `group_members`, a list of 1 to 32 entity identifiers, the given players are removed from the group of the
+  player the command is sent to. A given player which is not a member of that group is ignored: it must not be removed
+  from another group.
+- For a player which is not grouped, the command succeeds without an effect.
+- When the group leader leaves, the result depends on the device: the group is dissolved, or another player takes
+  over. The integration driver reports the result with `entity_change` events.
+
+`set_group` sets the exact group, for example in an activity which does not know the current group:
+
+- `group_members`: required, a list of 0 to 32 entity identifiers. Afterwards the group consists of the player the
+  command is sent to and the given players. All other members leave.
+- With an empty list the player plays alone. If it is the group leader, it keeps its playback and the other members
+  leave. If it follows a group leader, only this player leaves, and the others stay grouped.
+- The playback continues if the group leader stays in the group. Otherwise the leader leaves as with `unjoin`.
+- For a permanent group, the given players are its new speakers.
+- The integration driver answers with code `400` and the text code `BAD_REQUEST` if the list leaves out a `fixed` member.
+
+The response tells if the command was accepted. Some systems leave out a player which cannot be grouped without an
+error. The result is in the `group_members` attribute of the `entity_change` events, a client must not rely on the
+response.
+
+#### Group Volume
+
+- The `volume` and `muted` attributes and the volume commands always are those of the single player, also while it is
+  grouped. For a permanent group, they are those of the whole group.
+- Every member reports the same `group_volume` and `group_muted`, and the group volume commands can be sent to any
+  member.
+- For a player which is not grouped, `group_volume` and `group_muted` are the values of the player itself, and the
+  commands act on the player itself. A button can always use the group volume commands.
+- `group_muted` is only `true` if all players which can be muted are muted.
+- The Remote does not calculate these values. If a system has no group volume, the integration driver can provide it.
+  Recommended: the group volume is the volume of the loudest member which is switched on. A change multiplies the
+  volume of every member by the same factor, limited to 100: 40 and 20 become 80 and 40. All members are at 0 when the
+  group is at 0. When the group is at 100, only the loudest member is at 100.
+- A calculated group volume keeps the balance of the members: calculate every change from the volumes before the first
+  one, until a member is changed on its own or the group changes. Calculated from the current, rounded volumes,
+  the balance is lost: 8 and 4 become 1 and 1, and then 8 and 8. After 0, there is no balance left at all.
+- Players without a volume level, which can only be adjusted up and down, are not part of the calculated group volume.
+  `group_volume_up` and `group_volume_down` adjust them as well. If no player of the group has a volume level, the
+  integration driver does not send the `group_volume` attribute, and answers the `group_volume` command with code `400`
+  and the text code `BAD_REQUEST`. Players without any volume control are left out.
+- The volume buttons control the group volume while the player is grouped and has the `group_volume` feature. In an
+  activity, the button mapping selects the command.
+
+#### Playback Transfer
+
+A media player with the `transfer_playback` feature can take over the playback of another player, for example to continue
+listening in another room. The feature is independent of the `grouping` feature.
+
+`transfer_playback` is sent to the player which **takes over**:
+
+- `source`: optional, the entity identifier of the player whose playback is moved. Without it, the integration driver
+  takes a player which is playing. If there is none, it answers with code `400` and the text code `BAD_REQUEST`.
+- The queue and the position move to this player and replace its own playback. The source no longer plays. It may keep a
+  copy of its queue.
+- This player continues to play if the source was playing.
+- If this player follows a group leader, it leaves that group first.
+
+`transfer_sources`, the players whose playback can be moved to this player now:
+
+- Only players which have a playback of their own, not the players which follow a group leader. The list does not contain
+  the entity itself.
+- The integration driver sends the list again when it changes, for example when a player starts or ends a playback.
+- The Remote keeps at most 64 players.
+
+#### Players Which Are Not Configured
+
+A group member, a candidate or a transfer source may be any media player the integration driver offers as an available entity. It does not
+have to be configured on the Remote. Only the player a command is sent to has to be configured.
+
+- The integration driver sets `name` for every player it has a name for.
+- The `name` is a fallback: for a configured entity the Remote always shows the name of the entity, which the user
+  can change on the Remote. For a player which is not configured, the Remote shows `name` with a hint.
+- The integration driver must accept the identifier of every player it offers in the group commands and in
+  `transfer_playback`, and answers with `404` for a player it does not know.
+- A player which is not configured can be added to and removed from the group of a configured player. Its volume and
+  its other commands are not available on the Remote.
+
+Entity identifiers:
+
+- In the Integration-API, all identifiers are the entity identifiers of the integration driver.
+- In the Core-APIs, they are Core-API entity identifiers. The Remote converts them in both directions. An identifier
+  of a player which is not configured has the same form but does not resolve to an entity.
+- Players of different integrations cannot be grouped.
+
+#### Group Examples
+
+Group the kitchen and bedroom players with the living room player:
+
+```json
+{
+  "kind": "req",
+  "id": 126,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media_player.living_room",
+    "cmd_id": "join",
+    "params": {
+      "group_members": ["media_player.kitchen", "media_player.bedroom"]
+    }
+  }
+}
+```
+
+Remove the bedroom player from the group of the living room player:
+
+```json
+{
+  "kind": "req",
+  "id": 127,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media_player.living_room",
+    "cmd_id": "unjoin",
+    "params": {
+      "group_members": ["media_player.bedroom"]
+    }
+  }
+}
+```
+
+The kitchen player leaves its group:
+
+```json
+{
+  "kind": "req",
+  "id": 128,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media_player.kitchen",
+    "cmd_id": "unjoin"
+  }
+}
+```
+
+Set the group to the living room and bedroom players:
+
+```json
+{
+  "kind": "req",
+  "id": 129,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media_player.living_room",
+    "cmd_id": "set_group",
+    "params": {
+      "group_members": ["media_player.bedroom"]
+    }
+  }
+}
+```
+
+Move the playback of the living room player to the kitchen player:
+
+```json
+{
+  "kind": "req",
+  "id": 130,
+  "msg": "entity_command",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media_player.kitchen",
+    "cmd_id": "transfer_playback",
+    "params": {
+      "source": "media_player.living_room"
+    }
+  }
+}
+```
+
+Group change event of the living room player:
+
+```json
+{
+  "kind": "event",
+  "msg": "entity_change",
+  "cat": "ENTITY",
+  "msg_data": {
+    "entity_type": "media_player",
+    "entity_id": "media_player.living_room",
+    "attributes": {
+      "group_members": [
+        { "entity_id": "media_player.living_room", "name": "Living room" },
+        { "entity_id": "media_player.kitchen", "name": "Kitchen" }
+      ],
+      "group_candidates": [
+        { "entity_id": "media_player.kitchen", "name": "Kitchen" },
+        { "entity_id": "media_player.bedroom", "name": "Bedroom" }
+      ],
+      "group_volume": 40,
+      "group_muted": false
+    }
+  }
+}
+```
+
 ### Events
 
 The `entity_change` event must be emitted by the integration driver if the state or an attribute of the media player
@@ -745,6 +1048,11 @@ The following attributes are supported:
 | source_list            | List of available media sources or inputs.                                                                                                                                                           |
 | sound_mode             | Selected sound mode.                                                                                                                                                                                 |
 | sound_mode_list        | Available sound modes.                                                                                                                                                                               |
+| group_members          | Players grouped with this one. See [speaker groups](#speaker-groups).                                                                                                                                |
+| group_candidates       | Players which can be added to the group.                                                                                                                                                             |
+| group_volume           | Volume of the whole group.                                                                                                                                                                           |
+| group_muted            | Mute state of the whole group.                                                                                                                                                                       |
+| transfer_sources       | Players whose playback can be moved to this one.                                                                                                                                                     |
 
 At least one attribute must be specified in the `entity_change` message. If the entity `state` and another attribute
 changed at the same time, for example if a new track starts playing, they may both be included in the same message.
@@ -1004,3 +1312,4 @@ Specify a sound mode value contained in the `sound_mode_list` attribute array.
 
 - Define album art image limits
 - Playlist handling
+- Speaker groups: volume of a group member which is not configured
